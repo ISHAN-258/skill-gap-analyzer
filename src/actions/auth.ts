@@ -138,7 +138,7 @@ export async function changeEmail(_: State, form: FormData): Promise<State> {
 
 export async function deleteAccount(_: State, form: FormData): Promise<State> {
   return run(async (t) => {
-    const { id, db } = await confirmPassword(form, "current", t);
+    const { id, db } = await confirmPassword(form, "confirm", t);
     const { error } = await adminDb().auth.admin.deleteUser(id);
     if (error) throw error;
     await db.auth.signOut({ scope: "local" });
