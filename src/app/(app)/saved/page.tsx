@@ -38,8 +38,8 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
             <ul className="mt-3 divide-y divide-line">{list.map((r) => (
               <li key={r.analysis_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
                 <span className="grow"><b>{showDate(r.created_at)}</b>{r.analysis_id === profile.current_analysis && <span className="tag ml-2">{t("Current", "मौजूदा")}</span>}<span className="block text-soft">{t("Match", "मिलान")} {Math.round(r.match_percent)}%, {t("readiness", "तैयारी")} {Math.round(r.ready_percent)}%</span></span>
-                <Link className="btn-text" href={`/report/${r.analysis_id}`}>{t("Open", "खोलें")}</Link>
-                <ActionButton className="btn-text" action={deleteAnalysis.bind(null, r.analysis_id)} label={`${t("Delete", "मिटाएँ")}: ${title}, ${showDate(r.created_at)}`} ask={t("Delete this result and its roadmap?", "यह नतीजा और उसका रोडमैप मिटाएँ?")}>{t("Delete", "मिटाएँ")}</ActionButton>
+                <span className="flex gap-2"><Link className="btn-text" href={`/report/${r.analysis_id}`}>{t("Open", "खोलें")}</Link>
+                <ActionButton className="btn-text" action={deleteAnalysis.bind(null, r.analysis_id)} label={`${t("Delete", "मिटाएँ")}: ${title}, ${showDate(r.created_at)}`} ask={t("Delete this result and its roadmap?", "यह नतीजा और उसका रोडमैप मिटाएँ?")}>{t("Delete", "मिटाएँ")}</ActionButton></span>
               </li>))}</ul>
           </section>
         );

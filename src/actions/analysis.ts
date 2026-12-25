@@ -29,7 +29,7 @@ async function insertAnalysis(title: string, needs: Req[], role: string | null, 
 }
 
 /** Saves the result, makes its roadmap and turns it into the current target. */
-async function begin(title: string, needs: Req[], role: string | null, noSkills: string) {
+async function begin(title: string, needs: Req[], role: string | null, noSkills: string): Promise<never> {
   const { db, id } = await requireUser();
   const { held } = await getSkills();
   if (!held.length) throw new Say(noSkills);
@@ -42,7 +42,7 @@ async function begin(title: string, needs: Req[], role: string | null, noSkills:
   must(await db.from("roadmap_steps").insert(steps).select("step_id"));
   must(await db.from("profiles").update({ current_analysis: made.id }).eq("user_id", id).select("user_id"));
   refresh();
-  redirect("/gap");
+  return redirect("/gap");
 }
 
 async function limit(t: Parameters<typeof tooMany>[0]) {

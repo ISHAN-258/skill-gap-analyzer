@@ -14,11 +14,11 @@ export function SkillTable({ items }: { items: Item[] }) {
   return (
     <ul className="divide-y divide-line">
       {items.map((i) => (
-        <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2.5">
+        <li key={i.id} className="flex items-center justify-between gap-4 py-2.5">
           <span className="font-semibold">{SKILL[i.id].name}
             <span className="block font-normal text-soft">{weightName(t, i.weight)}{i.via ? `, ${t("you know", "आपको आता है")} ${SKILL[i.via].name}` : ""}</span>
           </span>
-          <span className="text-right"><b className={COLOR[i.status]}>{statusName(t, i.status)}</b>
+          <span className="shrink-0 text-right"><b className={COLOR[i.status]}>{statusName(t, i.status)}</b>
             {i.proof && <span className="block text-soft">{proofName(t, i.proof)}</span>}
           </span>
         </li>

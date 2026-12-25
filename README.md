@@ -1,79 +1,106 @@
 # Skill Gap Analyzer
 
-Students log in, upload a resume (PDF or photo), get marks out of 10, pick one of 10 jobs,
-and see the skills they have, the skills they lack and a week-by-week roadmap.
+Students add their skills from a resume (PDF, DOCX or photo) or by hand, choose a job, and see
+the skills they have, the ones they lack, a match percentage and a week-by-week roadmap.
 
-Flask + MongoDB. Plain HTML, CSS and JavaScript, so there is no front-end build step.
+Next.js, TypeScript, Tailwind CSS and Supabase. Everything needed runs on free plans.
 
-## Environment variables
+## What it does
 
-| Name | What it is | Where to get it |
-| --- | --- | --- |
-| `MONGODB_URI` | Database address | MongoDB Atlas, steps below |
-| `SECRET_KEY` | Signs login cookies, 32+ characters | Run `python -c "import secrets; print(secrets.token_hex(32))"` |
+- Sign up, log in, reset password, export data, delete account
+- Resume marks out of 100, with the rule for each part shown
+- 15 job roles, or paste any job description
+- Skill match (the report's formula) and job readiness (the same formula, weighted by proof)
+- Proof levels: only listed, used in work, quiz passed. GitHub repositories can count as proof
+- "What if I learn this?" simulator, job comparison, roadmap with a deadline
+- Quizzes for every skill, interview practice, progress history, printable report
+- College batches with totals only, English and Hindi, light and dark theme
+- Optional: AI resume reading and interview feedback, live job openings, weekly demand
+- `/demo` works without login or keys
 
-Without them the site still opens and says what is missing. Never commit the real values.
+## Set up Supabase (needed for login)
 
-### Get MONGODB_URI (free)
+1. Create a free project at https://supabase.com and keep the database password safe.
+2. Open **SQL Editor**, paste the whole of `supabase/setup.sql` and press **Run**. It is safe to run again.
+3. Open **Authentication**, then **URL Configuration**. Set **Site URL** to your site, for example
+   `https://your-app.vercel.app`, and add `https://your-app.vercel.app/auth/callback` to **Redirect URLs**.
+   For local use also add `http://localhost:3000/auth/callback`.
+4. Supabase sends confirm and reset emails. Its built-in sender allows only a few emails an hour, so
+   for a whole class add your own SMTP server under **Authentication**, **Emails**.
 
-1. Create an account at https://www.mongodb.com/atlas and make a free cluster.
-2. **Database Access**: add a user with a long random password and the `readWrite` role on the `skill_gap` database only.
-3. **Network Access**: allow `0.0.0.0/0`. Vercel has no fixed IP on the free plan, so the password is what protects the database.
-4. **Connect**, then **Drivers**: copy the address and put your user name and password in it. If the password has symbols such as `@` or `/`, URL-encode them.
-
-## Run on Vercel
+## Put it on Vercel
 
 1. Go to https://vercel.com/new and import this repository. Keep the default settings.
-2. Under **Environment Variables** add `MONGODB_URI` and `SECRET_KEY`.
-3. Press **Deploy**. If you add or change a variable later, redeploy.
+2. Add the environment variables below and press **Deploy**.
+3. After any change to a variable, redeploy.
+
+| Name | Needed? | Where to get it |
+| --- | --- | --- |
+| `SUPABASE_URL` | Yes | Supabase, Project Settings, API |
+| `SUPABASE_ANON_KEY` | Yes | Same page: the `anon` or publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Same page: the `service_role` or secret key. Never share it |
+| `SITE_URL` | With your own domain | For example `https://example.com` |
+| `GEMINI_API_KEY` | No | https://aistudio.google.com |
+| `GEMINI_MODEL` | No | Only to use another model than the default |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | No | https://developer.adzuna.com |
+| `CRON_SECRET` | With Adzuna | Any random text of 16+ characters. Lets Vercel run the weekly demand count |
+| `GITHUB_TOKEN` | No | GitHub token without any permission, for more checks per hour |
+
+Without the three Supabase keys the site opens, the demo works, and the home page names what is missing.
 
 ## Run on your computer
 
-Needs Python 3.13.
+Needs Node.js 22 or newer.
 
-    python -m venv venv
-    source venv/bin/activate        # Windows: venv\Scripts\activate
-    pip install -r requirements.txt
-    cp .env.example .env            # Windows: copy .env.example .env
-    python app.py
+    npm install
+    cp .env.example .env.local     # Windows: copy .env.example .env.local
+    npm run dev
 
-Fill in `.env` before the last step, then open http://127.0.0.1:5000
+Fill in `.env.local`, then open http://localhost:3000
 
 ## Tests
 
-    pip install -r requirements-dev.txt
-    python -m unittest discover tests
+    npm test             # rules, resume marks, database access
+    npm run typecheck
+    npm run lint
+    npm run build
 
-GitHub Actions runs them on every push against a real MongoDB.
+The database tests run `supabase/setup.sql` on a real Postgres inside Node, so no account is needed.
+GitHub Actions runs all four on every push.
 
 ## Backup
 
-The free Atlas cluster has no automatic backup. Install the
-[MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/) and run this daily,
-or at least weekly:
+Check your Supabase plan: free projects do not include backups you can restore, and may be paused
+when nobody uses them for a while. Install the PostgreSQL tools and run this daily, or at least
+weekly, with the connection string from **Connect** in Supabase:
 
-    mongodump --uri="YOUR_MONGODB_URI" --db=skill_gap --gzip --archive=backup/skill_gap.gz
+    pg_dump "YOUR_CONNECTION_STRING" --schema=public --schema=auth --data-only -Fc -f backup/skill-gap.dump
 
-To restore:
+Backups hold emails and password hashes. Keep them private. `backup/` is in `.gitignore`.
+Try restoring one into a spare Supabase project before you depend on it.
 
-    mongorestore --uri="YOUR_MONGODB_URI" --gzip --archive=backup/skill_gap.gz
+## Change jobs, skills or questions
 
-Backups hold emails and password hashes. Keep them private; `backup/` is already in `.gitignore`.
+Edit the files in `src/lib/data`. After changing skills or roles run `npm run setup-sql` and run the
+new `supabase/setup.sql` in Supabase. Tests check that every skill has a quiz and an interview question.
 
 ## Where things are
 
-| File | Work |
+| Path | Work |
 | --- | --- |
-| `app.py` | Pages, login, API, rate limits |
-| `analyzer.py` | Resume marks and gap calculation |
-| `skills_data.py` | Jobs, skills and roadmap text. Edit this to add a job |
-| `security.py`, `vercel.json` | Security headers, kept equal by a test |
-| `public/reader.js` | Reads PDF and photo in the browser |
-| `public/vendor/` | pdf.js, Tesseract.js and fonts, with their licences |
+| `src/lib/match.ts` | Matching, readiness, simulator, planning, job descriptions |
+| `src/lib/resume.ts` | Resume marks |
+| `src/lib/reader.ts` | Reads PDF, DOCX and photos in the browser |
+| `src/actions` | Everything a user can change. Each checks login and input on the server |
+| `src/proxy.ts`, `next.config.ts` | Security headers and session refresh |
+| `supabase/schema.sql` | Tables, row level security, functions |
+| `public/vendor` | pdf.js and Tesseract.js with their licences |
+| `docs/report-values.md` | Real values for the blanks in the project report |
 
 ## Limits
 
-- Marking follows fixed rules (keywords and sections), not AI. It does not judge how well a resume is written.
-- English resumes only. The first 3 pages of a PDF are read.
-- Job skills are a hand-picked guide, not live job market data.
-- There is no "forgot password" and emails are not verified, because both need an email service.
+- Resume marks follow fixed rules. They do not judge how well a resume is written.
+- English resumes only, first 4 pages. Old `.doc` files are not read.
+- Skill lists, hours and questions are written by hand. Review them regularly.
+- Quizzes have 5 fixed questions each, so a pass is a sign of knowledge, not a certificate.
+- LinkedIn gives ordinary apps no access to skills. Upload the profile as a PDF instead.

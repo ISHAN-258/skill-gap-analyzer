@@ -9,8 +9,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     <>
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-          <Link href="/"><Logo /></Link>
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link href="/"><Logo short /></Link>
           <div className="flex items-center gap-1">
             <nav className="hidden gap-1 md:flex" aria-label={t("Page sections", "पेज के भाग")}>
               <Link className="px-3 py-2 font-medium hover:underline" href="/#how">{t("How it works", "कैसे काम करता है")}</Link>

@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const t = await getT();
   const missing = missingKeys();
   const path = demoSteps();
-  const y = (value: number) => 230 - value * 1.9;
+  const y = (value: number) => 215 - value * 1.9;
   const steps = [
     [t("Add your resume", "रिज़्यूमे दें"), t("PDF, DOCX or a photo. No resume? Type your skills.", "PDF, DOCX या फ़ोटो। नहीं है तो स्किल लिखें।")],
     [t("Check your skills", "स्किल जाँचें"), t("Remove what is wrong and add what was missed.", "गलत हटाएँ और छूटा हुआ जोड़ें।")],
@@ -61,13 +61,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
         <figure className="card">
           <figcaption className="flex justify-between gap-3 font-bold"><span>Frontend Developer</span><span className="tag">{t("Demo data", "डेमो डेटा")}</span></figcaption>
-          <svg viewBox="0 0 400 230" className="mt-4 w-full" role="img" aria-label={path.map((p) => `${p.name || t("Today", "आज")}: ${p.value}%`).join(", ")}>
+          <svg viewBox="0 8 396 134" className="mt-4 w-full" role="img" aria-label={path.map((p) => `${p.name || t("Today", "आज")}: ${p.value}%`).join(", ")}>
             <path d={path.map((p, i) => `${i ? "V" : "M8 "}${y(p.value)}H${(i + 1) * 98}`).join("")} fill="none" stroke="var(--brand)" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
-            {path.map((p, i) => <g key={p.name}><text x={i * 98 + 8} y={y(p.value) - 14} fontSize="24" fontWeight="700" fill="var(--ink)">{p.value}%</text><text x={i * 98 + 8} y={y(p.value) + 24} fontSize="16" fill="var(--soft)">{p.name ? `+ ${p.name}` : t("Today", "आज")}</text></g>)}
+            {path.map((p, i) => <g key={p.name}><text x={i * 98 + 8} y={y(p.value) - 14} fontSize="25" fontWeight="700" fill="var(--ink)">{p.value}%</text><text x={i * 98 + 8} y={y(p.value) + 24} fontSize="17" fill="var(--soft)">{p.name ? `+ ${p.name}` : t("Today", "आज")}</text></g>)}
           </svg>
         </figure>
       </section>
-      <section id="how" className="border-y border-line bg-card px-4 py-14"><div className="mx-auto max-w-6xl">
+      <section id="how" className="border-y border-line bg-card py-14"><div className="mx-auto max-w-6xl px-4">
         <h2 className="text-3xl">{t("How it works", "कैसे काम करता है")}</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([name, text], i) => <li key={name} className="border-t-4 border-brand pt-4"><h3 className="text-lg">{i + 1}. {name}</h3><p className="text-soft">{text}</p></li>)}

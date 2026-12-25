@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-export function Logo() {
+export function Logo({ short = false }: { short?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2 font-bold">
+    <span className="flex items-center gap-2 font-bold">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f39d9" /><path d="M7 23h5v-6h6v-5h6V7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><circle cx="24" cy="23" r="2.2" fill="#cfc8ff" /></svg>
-      Skill Gap Analyzer
+      <span className={short ? "sr-only sm:not-sr-only" : ""}>Skill Gap Analyzer</span>
     </span>
   );
 }

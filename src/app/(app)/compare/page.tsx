@@ -31,16 +31,17 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
         ))}
         <button className="btn">{t("Compare", "तुलना करें")}</button>
       </form>
-      <div className="card mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={t("Comparison table", "तुलना तालिका")}>
-        <table className="w-full text-left"><thead><tr><td className="min-w-28" />{results.map((r) => <th key={r.role.id} scope="col" className="min-w-28 p-2 align-top"><Link className="link" href={`/jobs/${r.role.id}`}>{r.role.name}</Link></th>)}</tr></thead>
+      <p className="mt-5 text-soft">{t("A dash means that job does not need the skill.", "डैश मतलब उस जॉब को यह स्किल नहीं चाहिए।")}</p>
+      <div className="card mt-2 overflow-x-auto px-3 sm:px-6" tabIndex={0} role="region" aria-label={t("Comparison table", "तुलना तालिका")}>
+        <table className="w-full text-left"><thead><tr><td />{results.map((r) => <th key={r.role.id} scope="col" className="px-1 py-2 align-top text-base sm:px-2"><Link className="link" href={`/jobs/${r.role.id}`}>{r.role.name}</Link></th>)}</tr></thead>
           <tbody>
-            <tr className="border-t border-line font-bold"><th scope="row" className="py-2">{t("Match", "मिलान")}</th>{results.map((r) => <td key={r.role.id} className="p-2">{Math.round(r.match)}%</td>)}</tr>
-            <tr className="border-t border-line"><th scope="row" className="py-2">{t("Readiness", "तैयारी")}</th>{results.map((r) => <td key={r.role.id} className="p-2">{Math.round(r.ready)}%</td>)}</tr>
-            <tr className="border-t border-line"><th scope="row" className="py-2">{t("Study left", "बाकी पढ़ाई")}</th>{results.map((r) => <td key={r.role.id} className="p-2">{hours(r)} {t("hours", "घंटे")}</td>)}</tr>
+            <tr className="border-t border-line font-bold"><th scope="row" className="py-2">{t("Match", "मिलान")}</th>{results.map((r) => <td key={r.role.id} className="px-1 py-2 text-base sm:px-2">{Math.round(r.match)}%</td>)}</tr>
+            <tr className="border-t border-line"><th scope="row" className="py-2">{t("Readiness", "तैयारी")}</th>{results.map((r) => <td key={r.role.id} className="px-1 py-2 text-base sm:px-2">{Math.round(r.ready)}%</td>)}</tr>
+            <tr className="border-t border-line"><th scope="row" className="py-2">{t("Study left", "बाकी पढ़ाई")}</th>{results.map((r) => <td key={r.role.id} className="px-1 py-2 text-base sm:px-2">{hours(r)} {t("hours", "घंटे")}</td>)}</tr>
             {skills.map((id) => (
-              <tr key={id} className="border-t border-line"><th scope="row" className="py-2 font-medium">{SKILL[id].name}</th>{results.map((r) => {
+              <tr key={id} className="border-t border-line"><th scope="row" className="py-2 text-base font-medium">{SKILL[id].name}</th>{results.map((r) => {
                 const item = r.items.find((x) => x.id === id);
-                return <td key={r.role.id} className={`p-2 ${item ? `font-semibold ${COLOR[item.status]}` : "text-soft"}`}>{item ? statusName(t, item.status) : t("Not needed", "ज़रूरी नहीं")}</td>;
+                return <td key={r.role.id} className={`px-1 py-2 text-base sm:px-2 ${item ? `font-semibold ${COLOR[item.status]}` : "text-soft"}`}>{item ? statusName(t, item.status) : <><span aria-hidden="true">–</span><span className="sr-only">{t("Not needed", "ज़रूरी नहीं")}</span></>}</td>;
               })}</tr>
             ))}
           </tbody></table>
