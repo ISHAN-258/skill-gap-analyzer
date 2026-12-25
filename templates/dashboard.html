@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Your marksheet | Skill Gap Analyzer{% endblock %}
+{% block nav %}<button id="logout" class="quiet">Log out</button>{% endblock %}
+{% block main %}
+<h1 class="hello">{{ name }}</h1>
+
+<section class="sheet upload" aria-labelledby="upload-title">
+  <div>
+    <h2 id="upload-title">Resume</h2>
+    <p class="hint">PDF, JPG, PNG or WebP, up to 10 MB. The file stays on your device. Its text is sent only to be marked and is not saved.</p>
+  </div>
+  <label class="button" for="file" id="file-label">Upload resume</label>
+  <input type="file" id="file" class="visually-hidden" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp">
+  <div id="busy" class="busy" role="status" hidden><span class="bar"></span><span id="busy-text"></span></div>
+  <p id="error" class="error" role="alert" hidden></p>
+  <button id="retry" hidden>Try again</button>
+</section>
+
+<section id="empty" class="empty" hidden>
+  <h2>No marks yet</h2>
+  <p>Upload your resume to see your marksheet here.</p>
+</section>
+
+<div id="results" hidden>
+  <section class="sheet" aria-labelledby="marks-title">
+    <div class="sheet-head">
+      <h2 id="marks-title" tabindex="-1">Marksheet</h2>
+      <p class="total"><span id="score"></span><small>out of 10</small></p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Section</th><th scope="col">Marks</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table>
+    <h3>Skills found</h3>
+    <ul id="skills" class="found"></ul>
+    <p id="no-skills" class="hint" hidden>No known skills were found. If your resume lists some, try the PDF or a clearer photo.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="job-title">
+    <h2 id="job-title">Which job do you want?</h2>
+    <fieldset id="jobs" class="jobs" aria-labelledby="job-title">
+      {% for job in jobs %}
+      <label><input type="radio" name="job" value="{{ job }}"><span>{{ job }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p id="job-error" class="error" role="alert" hidden></p>
+  </section>
+
+  <div id="gap" hidden>
+    <section class="sheet" aria-labelledby="gap-title">
+      <h2 id="gap-title" tabindex="-1"></h2>
+      <p id="gap-summary" class="lead"></p>
+      <div class="columns">
+        <div><h3>You have</h3><ul id="have" class="ticks"></ul></div>
+        <div><h3>You lack</h3><ul id="missing" class="crosses"></ul></div>
+      </div>
+      <p class="hint">The match gives more weight to must-have skills. Skill lists are a hand-picked guide, not live job data.</p>
+    </section>
+
+    <section class="sheet" aria-labelledby="plan-title">
+      <h2 id="plan-title">Your roadmap</h2>
+      <p id="plan-summary"></p>
+      <div id="plan"></div>
+    </section>
+  </div>
+</div>
+
+<details class="account">
+  <summary>Delete my account</summary>
+  <form id="delete-form">
+    <p>This removes your account, marks and chosen job. It cannot be undone.</p>
+    <label for="delete-password">Password</label>
+    <input id="delete-password" type="password" autocomplete="current-password" maxlength="128" required>
+    <p id="delete-error" class="error" role="alert" hidden></p>
+    <button class="danger">Delete account</button>
+  </form>
+</details>
+{% endblock %}
+{% block scripts %}<script type="module" src="/dashboard.js"></script>{% endblock %}
