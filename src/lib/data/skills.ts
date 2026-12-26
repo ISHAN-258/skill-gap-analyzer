@@ -48,7 +48,7 @@ export const SKILLS: Skill[] = [
   // core
   s("git", "Git", "Tool", "gitlab,version control", 8, "", "", "Commits, branches, pull requests", "Fix one issue in an open project", "https://git-scm.com/book"),
   s("dsa", "Data Structures & Algorithms", "Core", "dsa,data structures,algorithms", 80, "", "", "Arrays, trees, graphs, dynamic programming", "150 practice problems", "https://www.geeksforgeeks.org/"),
-  s("oop", "Object Oriented Programming", "Core", "oop,oops,object oriented,object-oriented", 15, "", "java,cpp", "Classes, inheritance, polymorphism", "Bank account simulator", "https://dev.java/learn/oop/"),
+  s("oop", "Object Oriented Programming", "Core", "oop,oops,object oriented,object-oriented", 15, "", "java,cpp", "Classes, inheritance, polymorphism", "Bank account simulator", "https://dev.java/learn/language/oop/"),
   s("testing", "Software Testing", "Core", "unit testing,jest,junit,pytest,selenium,test automation,=testing", 20, "", "", "Unit, integration and end-to-end tests", "Add tests to an old project", "https://jestjs.io/docs/getting-started"),
   s("systemdesign", "System Design", "Core", "system design,microservices,scalability", 30, "restapi,sql", "", "Caching, load balancing, databases at scale", "Design a URL shortener on paper", "https://github.com/donnemartin/system-design-primer"),
   // data and AI
@@ -58,10 +58,10 @@ export const SKILLS: Skill[] = [
   s("statistics", "Statistics", "Data", "probability,hypothesis testing,statistical analysis", 35, "", "", "Distributions, sampling, A/B tests", "Study one A/B test", "https://www.khanacademy.org/math/statistics-probability"),
   s("pandas", "Pandas / NumPy", "Data", "pandas,numpy", 20, "python", "dataanalysis", "Cleaning, merging, grouping", "Clean a messy dataset", "https://pandas.pydata.org/docs/"),
   s("ml", "Machine Learning", "AI", "scikit-learn,sklearn,scikit learn", 80, "python,statistics", "dl", "Regression, trees, validation, metrics", "House price prediction", "https://developers.google.com/machine-learning/crash-course"),
-  s("dl", "Deep Learning", "AI", "tensorflow,pytorch,keras,neural networks,neural network,computer vision", 80, "ml", "ml", "Neural networks, CNNs, transformers", "Image classifier", "https://pytorch.org/tutorials/"),
+  s("dl", "Deep Learning", "AI", "tensorflow,pytorch,keras,neural networks,neural network,computer vision", 80, "ml", "ml", "Neural networks, CNNs, transformers", "Image classifier", "https://docs.pytorch.org/tutorials/"),
   s("genai", "Generative AI / LLMs", "AI", "generative ai,genai,llm,llms,large language models,langchain,prompt engineering", 35, "python", "dl", "Prompting, embeddings, RAG, evaluation", "Question bot over your notes", "https://huggingface.co/learn"),
   // cloud and security
-  s("linux", "Linux", "Cloud", "ubuntu,bash,shell scripting", 20, "", "", "Shell, permissions, processes, scripts", "Backup script that runs daily", "https://linuxjourney.com/"),
+  s("linux", "Linux", "Cloud", "ubuntu,bash,shell scripting", 20, "", "", "Shell, permissions, processes, scripts", "Backup script that runs daily", "https://labex.io/linuxjourney"),
   s("networking", "Computer Networks", "Cloud", "computer networks,computer networking,networking concepts,tcp/ip,=networking", 35, "", "", "TCP/IP, DNS, HTTP, firewalls", "Watch traffic in your own lab", "https://www.cloudflare.com/learning/"),
   s("docker", "Docker", "Cloud", "containerization,=containers", 15, "linux", "kubernetes", "Images, containers, compose", "Put a web app in a container", "https://docs.docker.com/get-started/"),
   s("kubernetes", "Kubernetes", "Cloud", "k8s", 35, "docker", "docker", "Pods, deployments, services", "Run an app on a local cluster", "https://kubernetes.io/docs/tutorials/"),
