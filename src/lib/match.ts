@@ -150,3 +150,7 @@ export function readJobDescription(text: string): Req[] {
   }
   return [...weights].map(([id, weight]) => ({ id, weight })).sort((a, b) => b.weight - a.weight);
 }
+
+/** Study hours for every gap together: the number on the milestone. */
+export const hoursLeft = (items: Item[], pace: Pace = "normal") =>
+  items.filter((i) => i.status !== "matched").reduce((n, i) => n + learnHours(i, pace), 0);

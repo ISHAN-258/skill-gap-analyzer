@@ -20,10 +20,10 @@ export default async function Practice() {
   return (
     <>
       <PageHead title={t("Quiz and interview", "क्विज़ और इंटरव्यू")} text={t("A passed quiz turns a claim into proof and raises your job readiness.", "पास किया क्विज़ दावे को सबूत बनाता है और तैयारी बढ़ाता है।")} />
-      <div className="space-y-5">
-        <section className="card"><h2>{t("Interview practice", "इंटरव्यू अभ्यास")}</h2><p className="text-soft">{t("Write an answer and check what it covers.", "जवाब लिखें और देखें उसमें क्या-क्या आया।")}</p><Link className="btn mt-4" href="/practice/interview">{t("Start practice", "अभ्यास शुरू करें")}</Link></section>
-        {first.length > 0 && <section className="card"><h2>{t("Quizzes for you", "आपके लिए क्विज़")}</h2>{list(first)}</section>}
-        <section className="card"><h2>{first.length ? t("Other quizzes", "बाकी क्विज़") : t("Quizzes", "क्विज़")}</h2>{list(others)}</section>
+      <div className="space-y-9">
+        <section className="part"><h2>{t("Interview practice", "इंटरव्यू अभ्यास")}</h2><p className="text-soft">{t("Write an answer and check what it covers.", "जवाब लिखें और देखें उसमें क्या-क्या आया।")}</p><Link className="btn mt-4" href="/practice/interview">{t("Start practice", "अभ्यास शुरू करें")}</Link></section>
+        {first.length > 0 && <section className="part"><h2>{t("Quizzes for you", "आपके लिए क्विज़")}</h2>{list(first)}</section>}
+        <section className="part"><h2>{first.length ? t("Other quizzes", "बाकी क्विज़") : t("Quizzes", "क्विज़")}</h2>{list(others)}</section>
       </div>
     </>
   );

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Reset password" };
 export default async function Forgot() {
   const t = await getT();
   return (
-    <div className="mx-auto max-w-md px-4 py-10"><section className="card">
+    <div className="mx-auto max-w-md px-4 py-10"><section className="sheet">
       <h1>{t("Reset password", "पासवर्ड बदलें")}</h1>
       <p className="mt-2 text-soft">{t("We will email you a link.", "हम आपको ईमेल पर लिंक भेजेंगे।")}</p>
       <ActionForm action={forgot} submit={t("Send link", "लिंक भेजें")}>

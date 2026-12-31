@@ -12,7 +12,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if (await getUser().catch(() => null)) redirect("/dashboard");
   const t = await getT();
   return (
-    <div className="mx-auto max-w-md px-4 py-10"><section className="card">
+    <div className="mx-auto max-w-md px-4 py-10"><section className="sheet">
       <h1>{t("Log in", "लॉग इन")}</h1>
       {(await searchParams).link && <p role="alert" className="mt-3 font-semibold text-warn">{t("That link could not be used here. If you were confirming your email, try logging in. For a reset, ask for a new link and open it in this browser.", "यह लिंक यहाँ नहीं चला। ईमेल पक्का कर रहे थे तो लॉग इन करके देखें। पासवर्ड के लिए नया लिंक मँगाकर इसी ब्राउज़र में खोलें।")}</p>}
       <ActionForm action={login} submit={t("Log in", "लॉग इन")}>

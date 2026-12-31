@@ -16,7 +16,7 @@ function Links() {
     <ul className="space-y-1">
       {items.map(([href, name]) => {
         const on = path === href || path.startsWith(`${href}/`);
-        return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 font-medium ${on ? "bg-tint font-semibold text-brand-ink" : "hover:bg-tint"}`}>{name}</Link></li>;
+        return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 font-medium ${on ? "bg-paint font-bold text-[#22282a]" : "hover:bg-tint"}`}>{name}</Link></li>;
       })}
     </ul>
   );

@@ -4,10 +4,10 @@ import { z } from "zod";
 import { reuseAnalysis } from "@/actions/analysis";
 import { ActionButton } from "@/components/form";
 import { SkillTable } from "@/components/gap-view";
-import { PageHead, Ring } from "@/components/ui";
+import { Facts, PageHead, Stone } from "@/components/ui";
 import { SKILL } from "@/lib/data/skills";
 import { showDate } from "@/lib/date";
-import { orderGaps } from "@/lib/match";
+import { hoursLeft, orderGaps } from "@/lib/match";
 import { getT } from "@/lib/prefs";
 import { must, requireUser, type Analysis } from "@/lib/session";
 import { PrintButton } from "./print";
@@ -30,11 +30,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <PrintButton />
         <div><ActionButton action={reuseAnalysis.bind(null, row.analysis_id)}>{t("Use as my target", "इसे मेरी जॉब बनाएँ")}</ActionButton></div>
       </PageHead>
-      <div className="space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2"><section className="card"><Ring value={Number(row.match_percent)} label={t("Skill match", "स्किल मिलान")} /></section><section className="card"><Ring value={Number(row.ready_percent)} label={t("Job readiness", "जॉब की तैयारी")} /></section></div>
-        <section className="card"><h2>{t("Skills on that day", "उस दिन के स्किल")}</h2><SkillTable items={row.gap_details.items} /></section>
-        {gaps.length > 0 && <section className="card"><h2>{t("Order to learn", "सीखने का क्रम")}</h2><ol className="mt-2 list-decimal space-y-1 pl-6">{gaps.map((g) => <li key={g.id}><b>{SKILL[g.id].name}</b>: {SKILL[g.id].learn}</li>)}</ol></section>}
-        <section className="card grid gap-6 sm:grid-cols-2">
+      <div className="space-y-9">
+        <div className="grid items-center gap-x-12 gap-y-6 sm:grid-cols-[15rem_1fr]"><Stone t={t} name={row.job_title} match={Number(row.match_percent)} hours={hoursLeft(row.gap_details.items)} /><Facts t={t} match={Number(row.match_percent)} ready={Number(row.ready_percent)} /></div>
+        <section className="part"><h2>{t("Skills on that day", "उस दिन के स्किल")}</h2><SkillTable items={row.gap_details.items} /></section>
+        {gaps.length > 0 && <section className="part"><h2>{t("Order to learn", "सीखने का क्रम")}</h2><ol className="mt-2 list-decimal space-y-1 pl-6">{gaps.map((g) => <li key={g.id}><b>{SKILL[g.id].name}</b>: {SKILL[g.id].learn}</li>)}</ol></section>}
+        <section className="part grid gap-6 sm:grid-cols-2">
           <div><h2>{t("Suited jobs that day", "उस दिन मिलती जॉब")}</h2>{list("role")}</div>
           {gaps.length > 0 && <div><h2>{t("Projects to build", "बनाने लायक प्रोजेक्ट")}</h2>{list("improvement")}</div>}
         </section>

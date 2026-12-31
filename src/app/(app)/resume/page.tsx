@@ -21,11 +21,11 @@ export default async function Resume() {
   return (
     <>
       <PageHead title={t("Resume and skills", "रिज़्यूमे और स्किल")} text={t("Upload a resume, or skip it and type your skills.", "रिज़्यूमे दें, या सीधे स्किल लिखें।")} />
-      <div className="space-y-5">
+      <div className="space-y-9">
         <Uploader ai={Boolean(aiKey())} />
         <SkillList held={held} />
         {last && (
-          <section className="card">
+          <section className="part">
             <h2>{t("Resume score", "रिज़्यूमे अंक")}: {last.report.score}/100</h2>
             <p className="break-all text-soft">{last.file_name}</p>
             <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-2">
@@ -41,7 +41,7 @@ export default async function Resume() {
             {last.report.projects.length > 0 && <div className="mt-6"><h3>{t("From your projects", "आपके प्रोजेक्ट से")}</h3><ul className="mt-1 list-disc pl-5">{last.report.projects.map((p, i) => <li key={i} className="break-words">{p}</li>)}</ul></div>}
           </section>
         )}
-        <section className="card">
+        <section className="part">
           <h2>{t("Use GitHub as proof", "GitHub को सबूत बनाएँ")}</h2>
           <p className="text-soft">{t("Put this code in your GitHub bio so we know the account is yours. We read only public repositories.", "यह कोड अपने GitHub bio में डालें, ताकि पता चले कि खाता आपका है। हम सिर्फ़ public रिपॉज़िटरी देखते हैं।")}</p>
           <p className="mt-3"><code className="rounded-md bg-tint px-3 py-2 text-lg font-bold select-all">{githubCode(id)}</code></p>

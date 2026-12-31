@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center md:ml-0">
             <PrefButtons lang={lang} dark={dark} />
             <details className="relative">
-              <summary className="flex min-h-11 list-none items-center gap-1 rounded-lg px-2 font-semibold whitespace-nowrap hover:bg-tint sm:px-3 [&::-webkit-details-marker]:hidden">{t("To do", "बाकी")}{todo.length > 0 && <span className="grid size-6 place-items-center rounded-full bg-brand text-sm text-white">{todo.length}</span>}</summary>
+              <summary className="flex min-h-11 list-none items-center gap-1 rounded-lg px-2 font-semibold whitespace-nowrap hover:bg-tint sm:px-3 [&::-webkit-details-marker]:hidden">{t("To do", "बाकी")}{todo.length > 0 && <span className="grid size-6 place-items-center bg-paint text-base leading-none font-bold text-[#22282a]">{todo.length}</span>}</summary>
               <div className="absolute right-0 mt-2 w-72 rounded-xl border border-line bg-card p-2 shadow-lg">
                 {todo.length ? <ul>{todo.map(([href, name]) => <li key={href}><Link className="flex min-h-11 items-center rounded-lg px-3 hover:bg-tint" href={href}>{name}</Link></li>)}</ul> : <p className="p-3 text-soft">{t("Nothing is waiting.", "कुछ बाकी नहीं है।")}</p>}
               </div>

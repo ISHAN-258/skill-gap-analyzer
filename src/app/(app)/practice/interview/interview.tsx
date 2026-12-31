@@ -26,9 +26,9 @@ function One({ q, ai }: { q: Q; ai: boolean }) {
     else setReply(out);
   });
   return (
-    <section className="card">
-      <p className="tag">{q.topic}</p>
-      <h2 className="mt-2">{q.q}</h2>
+    <section className="part">
+      <h2>{q.q}</h2>
+      <p className="text-soft">{q.topic}</p>
       <label className="mt-4 block font-semibold">{t("Your answer, in English", "आपका जवाब, अंग्रेज़ी में")}<textarea className="field" rows={6} maxLength={3000} value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="btn" onClick={check}>{t("Check my answer", "मेरा जवाब जाँचें")}</button>

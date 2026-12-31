@@ -37,18 +37,18 @@ export default async function Job(props: Props) {
   return (
     <>
       <PageHead title={role.name} text={role.about} />
-      <div className="space-y-5">
-        <section className="card">
+      <div className="space-y-9">
+        <section className="part">
           <h2>{t("Skills needed", "ज़रूरी स्किल")}{held.length > 0 && `: ${Math.round(result.match)}% ${t("match", "मिलान")}`}</h2>
           <SkillTable items={result.items} />
           <ActionForm action={startRole} submit={t("Make this my target job", "इसे मेरी जॉब बनाएँ")}><input type="hidden" name="role" value={role.id} /></ActionForm>
         </section>
-        <section className="card">
+        <section className="part">
           <h2>{t("Certificates to look at", "काम के सर्टिफ़िकेट")}</h2>
           <ul className="mt-2 list-disc pl-5">{role.certs.map((c) => <li key={c.name}><a className="link" href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></li>)}</ul>
           <p className="mt-2 text-soft">{t("Check price and current version on the official site.", "कीमत और नया संस्करण आधिकारिक साइट पर देखें।")}</p>
         </section>
-        <section className="card">
+        <section className="part">
           <h2>{t("Live openings in India", "भारत में खुली जॉब")}{live && `: ${live.count.toLocaleString("en-IN")}`}</h2>
           {live?.jobs.length ? <>
             <ul className="mt-2 divide-y divide-line">{live.jobs.map((j) => <li key={j.id} className="py-3"><a className="link" href={j.url} target="_blank" rel="noopener noreferrer nofollow">{j.title}</a><p className="text-soft">{[j.company, j.place].filter(Boolean).join(", ")}</p></li>)}</ul>

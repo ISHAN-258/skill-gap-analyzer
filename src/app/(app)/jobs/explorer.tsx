@@ -27,19 +27,20 @@ export function Explorer({ matches, query }: { matches: Record<string, number>; 
       </div>
       <p className="sr-only" role="status">{shown.length} {t("jobs", "जॉब")}</p>
       {shown.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="border-t-2 border-ink">
           {shown.map((r) => (
-            <li key={r.id} className="card flex flex-col">
-              <h2><Link className="hover:underline" href={`/jobs/${r.id}`}>{r.name}</Link></h2>
-              <p className="text-soft">{r.category}, {r.level.toLowerCase()}</p>
-              <p className="mt-2">{r.about}</p>
-              <p className="mt-3 flex flex-wrap gap-1.5">{r.needs.slice(0, 4).map((n) => <span key={n.id} className="tag">{SKILL[n.id].name}</span>)}</p>
-              {r.id in matches && <p className="mt-3 font-semibold">{t("Your match", "आपका मिलान")}: {Math.round(matches[r.id])}%</p>}
-              <ActionForm action={startRole} submit={t("Analyze my gap", "मेरी कमी देखें")} className="mt-auto"><input type="hidden" name="role" value={r.id} /></ActionForm>
+            <li key={r.id} data-job={r.id} className="grid gap-x-8 gap-y-2 border-b border-line py-5 md:grid-cols-[1fr_7rem_13rem] md:items-center">
+              <div>
+                <h2><Link className="hover:underline" href={`/jobs/${r.id}`}>{r.name}</Link></h2>
+                <p>{r.about} <span className="text-soft">{r.category}, {r.level.toLowerCase()}.</span></p>
+                <p className="text-soft">{t("Must have", "ज़रूरी")}: {r.needs.filter((n) => n.weight === 3).map((n) => SKILL[n.id].name).join(", ")}</p>
+              </div>
+              <p>{r.id in matches && <><b className="font-sign text-4xl leading-none font-semibold">{Math.round(matches[r.id])}%</b> <span className="text-soft md:block">{t("your match", "आपका मिलान")}</span></>}</p>
+              <ActionForm action={startRole} submit={t("Analyze my gap", "मेरी कमी देखें")} className="[&_button]:mt-0"><input type="hidden" name="role" value={r.id} /></ActionForm>
             </li>
           ))}
         </ul>
-      ) : <div className="card py-12 text-center"><h2>{t("No job fits this search", "इस खोज से कोई जॉब नहीं मिली")}</h2><p className="text-soft">{t("Clear a filter, or paste a job description instead.", "फ़िल्टर हटाएँ, या जॉब का विवरण पेस्ट करें।")}</p></div>}
+      ) : <div className="part py-8"><h2>{t("No job fits this search", "इस खोज से कोई जॉब नहीं मिली")}</h2><p className="text-soft">{t("Clear a filter, or paste a job description instead.", "फ़िल्टर हटाएँ, या जॉब का विवरण पेस्ट करें।")}</p></div>}
     </>
   );
 }

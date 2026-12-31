@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Empty, PageHead } from "@/components/ui";
+import { Empty, PageHead, Stone } from "@/components/ui";
 import { SKILL } from "@/lib/data/skills";
-import { analyse, recommend, simulate } from "@/lib/match";
+import { analyse, hoursLeft, recommend, simulate } from "@/lib/match";
 import { getT } from "@/lib/prefs";
 import { getCurrentAnalysis, getSkills, must, requireUser } from "@/lib/session";
 
@@ -29,21 +29,24 @@ export default async function Dashboard() {
   return (
     <>
       <PageHead title={`${t("Hello", "नमस्ते")}, ${profile.full_name}`} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map(([name, value, href]) => <Link key={name} href={href} className="card min-w-0 p-4 hover:border-brand"><span className="text-soft">{name}</span><b className="block text-2xl leading-tight break-words">{value}</b></Link>)}
+      <div className={now ? "grid items-center gap-x-12 gap-y-6 md:grid-cols-[15rem_1fr]" : ""}>
+        {now && current && <Link href="/gap" className="block"><Stone t={t} name={current.job_title} match={now.match} hours={hoursLeft(now.items, profile.pace)} /></Link>}
+        <ul className="divide-y divide-line border-y border-line">
+          {cards.map(([name, value, href]) => <li key={name}><Link href={href} className="flex min-h-14 items-center justify-between gap-6 px-1 hover:bg-tint"><span className="text-soft">{name}</span><b className="min-w-0 text-right font-sign text-2xl leading-tight font-semibold break-words">{value}</b></Link></li>)}
+        </ul>
       </div>
-      <div className="mt-5 space-y-5">
+      <div className="mt-9 space-y-9">
         {!held.length && <Empty title={t("Start with your skills", "अपने स्किल से शुरू करें")} text={t("Upload a resume or type your skills.", "रिज़्यूमे दें या स्किल लिखें।")} href="/resume" action={t("Add my skills", "मेरे स्किल जोड़ें")} />}
         {held.length > 0 && !current && <Empty title={t("Now choose a job", "अब जॉब चुनें")} text={t(`You have ${held.length} skills. Pick a job to see your gap.`, `आपके ${held.length} स्किल हैं। कमी देखने के लिए जॉब चुनें।`)} href="/jobs" action={t("See jobs", "जॉब देखें")} />}
         {held.length > 0 && best && (
-          <section className="card">
+          <section className="part">
             <h2>{t("Best next step", "अगला सबसे अच्छा कदम")}: {SKILL[best.id].name}</h2>
             <p className="text-soft">{t(`About ${best.hours} hours of study would raise your match by ${best.gain.toFixed(1)}%.`, `करीब ${best.hours} घंटे की पढ़ाई से मिलान ${best.gain.toFixed(1)}% बढ़ेगा।`)}</p>
             <Link className="btn mt-4" href="/roadmap">{t("Open roadmap", "रोडमैप खोलें")}</Link>
           </section>
         )}
         {held.length > 0 && (
-          <section className="card">
+          <section className="part">
             <h2>{t("Jobs that suit your skills", "आपके स्किल से मिलती जॉब")}</h2>
             <ul className="mt-2 divide-y divide-line">
               {recommend(held).slice(0, 4).map((r) => (

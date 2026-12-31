@@ -51,12 +51,12 @@ export function Uploader({ ai }: { ai: boolean }) {
   });
 
   return (
-    <section className="card" aria-labelledby="up">
+    <section className="part" aria-labelledby="up">
       <h2 id="up">{t("Upload your resume", "अपना रिज़्यूमे दें")}</h2>
       <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}
-        className={`mt-3 rounded-xl border-2 border-dashed p-6 text-center ${over ? "border-brand bg-tint" : "border-line"}`}>
-        <button className="btn" disabled={Boolean(busy)} onClick={() => input.current?.click()}>{t("Choose file", "फ़ाइल चुनें")}</button>
+        className={`mt-3 border-2 border-dashed p-6 ${over ? "border-brand bg-tint" : "border-soft"}`}>
+        <button className="btn" disabled={Boolean(busy)} onClick={() => input.current?.click()}>{t("Choose resume file", "रिज़्यूमे फ़ाइल चुनें")}</button>
         <p className="mt-2 hidden sm:block">{t("or drop it here", "या यहाँ छोड़ें")}</p>
         <p className="mt-2 text-soft">{t("PDF, DOCX, JPG, PNG or WebP, up to 10 MB. A LinkedIn profile saved as PDF works too. The file stays on your device.", "PDF, DOCX, JPG, PNG या WebP, 10 MB तक। LinkedIn प्रोफ़ाइल की PDF भी चलेगी। फ़ाइल आपके डिवाइस पर ही रहती है।")}</p>
         <input ref={input} type="file" aria-label={t("Resume file", "रिज़्यूमे फ़ाइल")} className="hidden" accept=".pdf,.docx,image/jpeg,image/png,image/webp" onChange={(e) => take(e.target.files?.[0])} />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GapView } from "@/components/gap-view";
 import { RoadmapView, type Step } from "@/components/roadmap-view";
 import { ROLE, ROLES } from "@/lib/data/roles";
+import { missingKeys } from "@/lib/env";
 import { analyse, orderGaps, plan, type Held } from "@/lib/match";
 import { getT } from "@/lib/prefs";
 
@@ -20,19 +21,18 @@ export default async function Demo({ searchParams }: { searchParams: Promise<{ r
   const gaps = orderGaps(analyse(SAMPLE, role.needs).items);
   const steps: Step[] = plan(gaps, 2, "normal", 16).map((p) => ({ key: p.id, id: p.id, kind: "skill", done: false, plan: p }));
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-8">
-      <div><p className="tag">{t("Demo: made-up student, real calculation", "डेमो: काल्पनिक छात्र, असली गणना")}</p>
-        <h1 className="mt-2">{role.name}</h1>
-        <p className="text-soft">{t("Sample student with 6 skills, 2 hours a day and 16 weeks until placements.", "6 स्किल वाला नमूना छात्र, रोज़ 2 घंटे, प्लेसमेंट 16 हफ़्ते में।")}</p></div>
-      <form className="card flex flex-wrap items-end gap-3" action="/demo">
-        <label className="grow font-semibold">{t("Try another job", "दूसरी जॉब देखें")}
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
+      <div><h1>{role.name}</h1>
+        <p className="mt-1">{t("A made-up student with 6 skills, 2 hours a day and 16 weeks until placements. The calculation is real.", "6 स्किल वाला काल्पनिक छात्र, रोज़ 2 घंटे, प्लेसमेंट 16 हफ़्ते में। गणना असली है।")}</p></div>
+      <form className="flex flex-wrap items-end gap-3" action="/demo">
+        <label className="min-w-52 grow font-semibold">{t("Try another job", "दूसरी जॉब देखें")}
           <select className="field" name="role" defaultValue={role.id} key={role.id}>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-        <button className="btn">{t("Show", "दिखाएँ")}</button>
+        <button className="btn-quiet">{t("Show this job", "यह जॉब दिखाएँ")}</button>
       </form>
-      <GapView key={role.id} held={SAMPLE} needs={role.needs} pace="normal" />
-      <h2 className="pt-4 text-2xl">{t("Roadmap", "रोडमैप")}</h2>
+      <GapView key={role.id} name={role.name} held={SAMPLE} needs={role.needs} pace="normal" />
+      <h2 className="border-t-2 border-ink pt-4 text-4xl">{t("Roadmap", "रोडमैप")}</h2>
       <RoadmapView steps={steps} buildFirst={false} demo />
-      <Link className="btn w-full" href="/signup">{t("Do this with your own skills", "अपने स्किल के साथ करें")}</Link>
+      {missingKeys().length === 0 && <Link className="btn" href="/signup">{t("Create account and add my resume", "खाता बनाएँ और रिज़्यूमे दें")}</Link>}
     </div>
   );
 }

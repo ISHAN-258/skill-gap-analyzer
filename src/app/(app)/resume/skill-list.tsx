@@ -23,13 +23,13 @@ export function SkillList({ held }: { held: Held[] }) {
     return out;
   });
   return (
-    <section className="card" aria-labelledby="mine">
+    <section className="part" aria-labelledby="mine">
       <h2 id="mine">{t("Your skills", "आपके स्किल")} ({held.length})</h2>
       <form ref={form} className="mt-3 grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); add(new FormData(e.currentTarget)); }}>
-        <label className="font-semibold">{t("Add a skill", "स्किल जोड़ें")}<input className="field" name="skill" list="all-skills" maxLength={80} autoComplete="off" placeholder="Python" /></label>
+        <label className="font-semibold">{t("Skill name", "स्किल का नाम")}<input className="field" name="skill" list="all-skills" maxLength={80} autoComplete="off" placeholder="Python" /></label>
         <datalist id="all-skills">{SKILLS.map((s) => <option key={s.id} value={s.name} />)}</datalist>
         <label className="font-semibold">{t("Your level", "आपका स्तर")}<select className="field" name="level" defaultValue="intermediate">{LEVELS.map((l) => <option key={l} value={l}>{levelName(t, l)}</option>)}</select></label>
-        <button className="btn" disabled={busy}>{t("Add", "जोड़ें")}</button>
+        <button className="btn" disabled={busy}>{t("Add skill", "स्किल जोड़ें")}</button>
       </form>
       <Message state={state} />
       {held.length === 0 ? <p className="mt-4 text-soft">{t("No skills yet. Add one above or upload a resume.", "अभी कोई स्किल नहीं। ऊपर जोड़ें या रिज़्यूमे दें।")}</p> : (

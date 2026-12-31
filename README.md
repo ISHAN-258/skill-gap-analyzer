@@ -97,6 +97,12 @@ new `supabase/setup.sql` in Supabase. Tests check that every skill has a quiz an
 | `public/vendor` | pdf.js and Tesseract.js with their licences |
 | `docs/report-values.md` | Real values for the blanks in the project report |
 
+## Design
+
+The job is a destination and the score is a highway milestone: the paint shows the match, the stone shows study
+hours left. Colours are named in `src/app/globals.css`. Headings use Khand, text uses Anek (licences in `docs/font-licences.txt`).
+If the roadmap page changes, take a new `public/roadmap.webp` from `/demo` at phone size.
+
 ## Limits
 
 - Resume marks follow fixed rules. They do not judge how well a resume is written.

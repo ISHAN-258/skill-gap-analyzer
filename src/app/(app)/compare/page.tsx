@@ -24,15 +24,15 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHead title={t("Compare jobs", "जॉब तुलना")} text={t("Which job is closest to the skills you have?", "आपके स्किल के सबसे पास कौन-सी जॉब है?")} />
-      <form action="/compare" className="card grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+      <form action="/compare" className="part grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         {[0, 1, 2].map((i) => (
           <label key={`${i}-${ids[i]}`} className="font-semibold">{t("Job", "जॉब")} {i + 1}
             <select className="field" name="r" defaultValue={ids[i] ?? ""}>{i > 0 && <option value="">{t("None", "कोई नहीं")}</option>}{ROLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         ))}
-        <button className="btn">{t("Compare", "तुलना करें")}</button>
+        <button className="btn">{t("Compare these jobs", "इन जॉब की तुलना करें")}</button>
       </form>
       <p className="mt-5 text-soft">{t("A dash means that job does not need the skill.", "डैश मतलब उस जॉब को यह स्किल नहीं चाहिए।")}</p>
-      <div className="card mt-2 overflow-x-auto px-3 sm:px-6" tabIndex={0} role="region" aria-label={t("Comparison table", "तुलना तालिका")}>
+      <div className="part mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={t("Comparison table", "तुलना तालिका")}>
         <table className="w-full text-left"><thead><tr><td />{results.map((r) => <th key={r.role.id} scope="col" className="px-1 py-2 align-top text-base sm:px-2"><Link className="link" href={`/jobs/${r.role.id}`}>{r.role.name}</Link></th>)}</tr></thead>
           <tbody>
             <tr className="border-t border-line font-bold"><th scope="row" className="py-2">{t("Match", "मिलान")}</th>{results.map((r) => <td key={r.role.id} className="px-1 py-2 text-base sm:px-2">{Math.round(r.match)}%</td>)}</tr>

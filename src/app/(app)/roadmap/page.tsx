@@ -29,8 +29,8 @@ export default async function Roadmap() {
   return (
     <>
       <PageHead title={t("Roadmap", "रोडमैप")} text={current.job_title} />
-      <div className="space-y-5">
-        <details className="card" open={!profile.deadline}>
+      <div className="space-y-9">
+        <details className="part" open={!profile.deadline}>
           <summary className="text-xl font-bold">{t("Your study plan", "आपका पढ़ाई का प्लान")}</summary>
           <ActionForm action={savePlan} submit={t("Update roadmap", "रोडमैप बदलें")} className="mt-3">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -41,9 +41,9 @@ export default async function Roadmap() {
             </div>
           </ActionForm>
         </details>
-        {late > 0 && <p role="status" className="card font-semibold text-warn">{t(`Skills that do not fit before your deadline: ${late}. Add daily hours, move the date, or focus on the ones that fit.`, `तारीख से पहले न हो पाने वाले स्किल: ${late}। घंटे बढ़ाएँ, तारीख बदलें, या जो हो सकते हैं उन पर ध्यान दें।`)}</p>}
+        {late > 0 && <p role="status" className="part font-semibold text-warn">{t(`Skills that do not fit before your deadline: ${late}. Add daily hours, move the date, or focus on the ones that fit.`, `तारीख से पहले न हो पाने वाले स्किल: ${late}। घंटे बढ़ाएँ, तारीख बदलें, या जो हो सकते हैं उन पर ध्यान दें।`)}</p>}
         <RoadmapView steps={steps} buildFirst={profile.style === "build"} />
-        {certs && <section className="card"><h2>{t("Certificates for this job", "इस जॉब के सर्टिफ़िकेट")}</h2><ul className="mt-2 list-disc pl-5">{certs.map((c) => <li key={c.name}><a className="link" href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></li>)}</ul></section>}
+        {certs && <section className="part"><h2>{t("Certificates for this job", "इस जॉब के सर्टिफ़िकेट")}</h2><ul className="mt-2 list-disc pl-5">{certs.map((c) => <li key={c.name}><a className="link" href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></li>)}</ul></section>}
         <p className="text-soft">{t("Hours are estimates. Ticking a skill adds it to your skills as \"only listed\"; its quiz proves it.", "घंटे अनुमान हैं। टिक करने पर स्किल \"सिर्फ़ लिखा है\" के रूप में जुड़ता है; क्विज़ उसे साबित करता है।")}</p>
       </div>
     </>

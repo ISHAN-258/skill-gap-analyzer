@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Create account" };
 export default async function Signup() {
   const t = await getT();
   return (
-    <div className="mx-auto max-w-md px-4 py-10"><section className="card">
+    <div className="mx-auto max-w-md px-4 py-10"><section className="sheet">
       <h1>{t("Create account", "खाता बनाएँ")}</h1>
       <ActionForm action={signup} submit={t("Create account", "खाता बनाएँ")}>
         <label className="mt-4 block font-semibold" htmlFor="name">{t("Full name", "पूरा नाम")}</label>

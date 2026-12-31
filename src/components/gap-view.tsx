@@ -2,10 +2,10 @@
 import { useMemo, useState } from "react";
 import type { Req } from "@/lib/data/roles";
 import { SKILL } from "@/lib/data/skills";
-import { analyse, simulate, withSkills, type Held, type Item, type Pace, type Status } from "@/lib/match";
+import { analyse, hoursLeft, simulate, withSkills, type Held, type Item, type Pace, type Status } from "@/lib/match";
 import { proofName, statusName, weightName } from "./labels";
 import { useT } from "./lang";
-import { Ring } from "./ui";
+import { Facts, Road, Stone } from "./ui";
 
 const COLOR: Record<Status, string> = { matched: "text-good", partial: "text-warn", missing: "text-bad" };
 
@@ -28,7 +28,7 @@ export function SkillTable({ items }: { items: Item[] }) {
 }
 
 /** Result, skill list and simulator. The demo page uses the same part with sample data. */
-export function GapView({ held, needs, pace }: { held: Held[]; needs: Req[]; pace: Pace }) {
+export function GapView({ name, held, needs, pace }: { name: string; held: Held[]; needs: Req[]; pace: Pace }) {
   const t = useT();
   const [tried, setTried] = useState<string[]>([]);
   const now = useMemo(() => analyse(held, needs), [held, needs]);
@@ -38,31 +38,32 @@ export function GapView({ held, needs, pace }: { held: Held[]; needs: Req[]; pac
   const count = (s: Status) => now.items.filter((i) => i.status === s).length;
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="card"><Ring value={now.match} label={t("Skill match", "स्किल मिलान")} note={`${count("matched")} ${t("have", "हैं")}, ${count("partial")} ${t("partial", "आधे")}, ${count("missing")} ${t("missing", "नहीं हैं")}`} /></section>
-        <section className="card"><Ring value={now.ready} label={t("Job readiness", "जॉब की तैयारी")} note={t("Counts proof. Pass quizzes to raise it.", "सबूत गिनता है। क्विज़ पास करके बढ़ाएँ।")} /></section>
+    <div className="space-y-10">
+      <div className="grid items-start gap-x-12 gap-y-6 md:grid-cols-[17rem_1fr]">
+        <div className="md:sticky md:top-20"><Stone t={t} name={name} match={after.match} hours={hoursLeft(after.items, pace)} /><Road value={after.match} /></div>
+        <div>
+          <Facts t={t} match={now.match} ready={now.ready} note={`${count("matched")} ${t("have", "हैं")}, ${count("partial")} ${t("partial", "आधे")}, ${count("missing")} ${t("missing", "नहीं हैं")}`} />
+          {moves.length > 0 ? (
+            <section className="mt-7" aria-labelledby="sim">
+              <h2 id="sim">{t("What if I learn this?", "अगर ये सीख लूँ तो?")}</h2>
+              <p className="text-soft">{t("Best gain for your time comes first. Tick a skill and watch the stone.", "कम समय में सबसे ज़्यादा फ़ायदा सबसे ऊपर है। टिक करें और पत्थर देखें।")}</p>
+              <p className="mt-2 font-sign text-3xl font-semibold" aria-live="polite">{Math.round(now.match)}% → {Math.round(after.match)}%</p>
+              <ul className="mt-2 divide-y divide-line border-y border-line">
+                {moves.map((m) => (
+                  <li key={m.id}><label className="flex min-h-12 items-center gap-3 px-1 py-1.5 hover:bg-tint has-checked:bg-tint">
+                    <input type="checkbox" className="size-5 shrink-0 accent-brand" checked={active.includes(m.id)} onChange={() => setTried(active.includes(m.id) ? active.filter((x) => x !== m.id) : [...active, m.id])} />
+                    <span className="grow font-semibold">{SKILL[m.id].name}</span>
+                    <span className="shrink-0 text-soft">{m.hours} {t("hours", "घंटे")}</span>
+                    <b className="w-16 shrink-0 text-right tabular-nums">+{m.gain.toFixed(1)}%</b>
+                  </label></li>
+                ))}
+              </ul>
+            </section>
+          ) : <section className="mt-7"><h2>{t("No gaps left", "कोई कमी नहीं बची")}</h2><p className="text-soft">{t("You have every skill on this list. Prove them with quizzes and start applying.", "इस सूची के सभी स्किल आपके पास हैं। क्विज़ से साबित करें और आवेदन शुरू करें।")}</p></section>}
+        </div>
       </div>
 
-      {moves.length > 0 ? (
-        <section className="card" aria-labelledby="sim">
-          <h2 id="sim">{t("What if I learn this?", "अगर ये सीख लूँ तो?")}</h2>
-          <p className="text-soft">{t("Best gain for your time comes first. Tick skills to see the change.", "कम समय में सबसे ज़्यादा फ़ायदा सबसे ऊपर है। टिक करके बदलाव देखें।")}</p>
-          <p className="mt-4 text-2xl font-bold" aria-live="polite">{Math.round(now.match)}% → <span className="text-brand-ink">{Math.round(after.match)}%</span></p>
-          <progress className="mt-2" max={100} value={after.match} aria-label={t("Match after learning", "सीखने के बाद मिलान")} />
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {moves.map((m) => (
-              <li key={m.id}><label className="flex min-h-12 items-center gap-3 rounded-lg border border-line px-3 py-2 has-checked:border-brand has-checked:bg-tint">
-                <input type="checkbox" className="size-5 shrink-0 accent-brand" checked={active.includes(m.id)} onChange={() => setTried(active.includes(m.id) ? active.filter((x) => x !== m.id) : [...active, m.id])} />
-                <span className="grow font-medium">{SKILL[m.id].name}<span className="block text-soft">{m.hours} {t("hours", "घंटे")}</span></span>
-                <b>+{m.gain.toFixed(1)}%</b>
-              </label></li>
-            ))}
-          </ul>
-        </section>
-      ) : <section className="card"><h2>{t("No gaps left", "कोई कमी नहीं बची")}</h2><p className="text-soft">{t("You have every skill on this list. Prove them with quizzes and start applying.", "इस सूची के सभी स्किल आपके पास हैं। क्विज़ से साबित करें और आवेदन शुरू करें।")}</p></section>}
-
-      <section className="card" aria-labelledby="skills-list">
+      <section className="part" aria-labelledby="skills-list">
         <h2 id="skills-list">{t("Skills this job needs", "इस जॉब के लिए ज़रूरी स्किल")}</h2>
         <SkillTable items={now.items} />
         <details className="mt-4 text-soft">
