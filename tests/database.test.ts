@@ -6,6 +6,7 @@ import { setupSql } from "../scripts/make-setup-sql";
 
 const db = new PGlite();
 const file = readFileSync(new URL("../supabase/setup.sql", import.meta.url), "utf8");
+it("keeps the copy for /setup the same", () => expect(readFileSync(new URL("../public/setup.sql", import.meta.url), "utf8")).toBe(file));
 const A = "00000000-0000-0000-0000-00000000000a";
 const B = "00000000-0000-0000-0000-00000000000b";
 

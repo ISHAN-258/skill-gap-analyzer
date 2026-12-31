@@ -5,6 +5,7 @@ import { PageHead } from "@/components/ui";
 import { siteUrl } from "@/lib/env";
 import { getT } from "@/lib/prefs";
 import { checkSetup } from "@/lib/setup-check";
+import { CopySql } from "./copy-sql";
 
 export const metadata: Metadata = { title: "Setup check", robots: { index: false } };
 export const maxDuration = 60;
@@ -40,9 +41,9 @@ export default async function SetupPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <PageHead title={t("Setup check", "सेटअप की जाँच")} text={t("For the site owner. It shows only whether things work, never a key.", "साइट के मालिक के लिए। सिर्फ़ यह दिखता है कि क्या चल रहा है, key कभी नहीं।")} />
-      <ul className="space-y-4">{rows.map(([name, ok, text]) => (
+      <ul className="space-y-4">{rows.map(([name, ok, text], i) => (
         <li key={name} className="part flex gap-4"><span className={`grid size-11 shrink-0 place-items-center rounded-xl font-extrabold ${ok ? "bg-good-bg text-good" : "bg-warn-bg text-warn"}`}>{ok ? <Icon name="check" /> : "!"}</span>
-          <div className="min-w-0"><h2>{name}: {ok ? t("working", "चल रहा है") : t("not ready", "तैयार नहीं")}</h2><p className="break-words">{text}</p></div></li>
+          <div className="min-w-0"><h2>{name}: {ok ? t("working", "चल रहा है") : t("not ready", "तैयार नहीं")}</h2><p className="break-words">{text}</p>{i === 0 && s.supabase === "sql" && <CopySql />}</div></li>
       ))}</ul>
       <p className="mt-6 break-words text-soft">{t("In Supabase, Authentication, URL Configuration: Site URL", "Supabase, Authentication, URL Configuration में: Site URL")} <b>{siteUrl()}</b>, {t("Redirect URL", "Redirect URL")} <b>{siteUrl()}/auth/callback</b></p>
     </div>

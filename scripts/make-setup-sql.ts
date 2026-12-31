@@ -30,5 +30,6 @@ ${rows(ROLES.flatMap((r) => r.needs.map((n) => [text(r.id), text(n.id), String(n
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(new URL("setup.sql", root), setupSql());
-  console.log("supabase/setup.sql written");
+  writeFileSync(new URL("../public/setup.sql", root), setupSql()); // for the copy button on /setup
+  console.log("supabase/setup.sql and public/setup.sql written");
 }

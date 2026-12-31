@@ -15,8 +15,13 @@ function underLocalLimit(key: string, max: number, seconds: number) {
   seen.set(key, row);
   return row.count <= max;
 }
-const under = async (name: string, who: string, max: number, seconds: number) =>
-  missingKeys().length ? underLocalLimit(`${name}:${who}`, max, seconds) : underLimit(name, who, max, seconds);
+async function under(name: string, who: string, max: number, seconds: number) {
+  if (!missingKeys().length) {
+    // the open page must work even while the database is down or its tables are not made yet
+    try { return await underLimit(name, who, max, seconds); } catch { console.error("Open limit: database not usable, counting locally"); }
+  }
+  return underLocalLimit(`${name}:${who}`, max, seconds);
+}
 
 /** Resume analysis for visitors without an account. Nothing is saved. */
 export async function analyseOpen(input: Sent): Promise<{ error: string } | Examined> {
