@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GapView } from "@/components/gap-view";
 import { useT } from "@/components/lang";
 import { ResumeResult } from "@/components/resume-result";
@@ -18,6 +18,7 @@ export function OpenAnalysis({ ai, accounts }: { ai: boolean; accounts: boolean 
   const [resume, setResume] = useState<{ report: Report; name: string } | null>(null);
   const [off, setOff] = useState<string[]>([]);
   const [job, setJob] = useState("");
+  useEffect(() => { if (resume) result.current?.scrollIntoView({ block: "start" }); }, [resume]);
   const held = useMemo(() => (resume?.report.skills ?? []).filter((s) => !off.includes(s.id)).map((s) => ({ id: s.id, proof: s.evidence })), [resume, off]);
   const best = useMemo(() => recommend(held).slice(0, 6), [held]);
   const role = ROLE[job];
@@ -28,7 +29,7 @@ export function OpenAnalysis({ ai, accounts }: { ai: boolean; accounts: boolean 
   return (
     <div className="space-y-6">
       <div className="no-print space-y-5">
-        <Uploader ai={ai} onReport={(report, name) => { setResume({ report, name }); setOff([]); setJob(""); setTimeout(() => result.current?.scrollIntoView({ block: "start" })); }} />
+        <Uploader ai={ai} onReport={(report, name) => { setResume({ report, name }); setOff([]); setJob(""); }} />
         {!resume && <WhatWeRead />}
       </div>
       {resume && (
