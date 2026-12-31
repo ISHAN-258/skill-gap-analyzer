@@ -36,7 +36,11 @@
   --good: #7be0b5; --good-bg: #143a2f; --warn: #f7c56b; --warn-bg: #40300f; --bad: #ffa3aa; --bad-bg: #47202b;
   --shade: rgb(0 0 10 / .5);
 }
+/* starts at full strength, so a quick load never blinks */
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+
 @layer base {
+  html { scrollbar-gutter: stable; }
   html { scroll-padding-top: 5rem; }
   body { @apply bg-page font-sans text-[1.0625rem] leading-normal text-ink antialiased; }
   h1 { @apply text-[1.9rem] leading-tight font-extrabold tracking-tight text-balance sm:text-4xl; }
@@ -66,9 +70,10 @@
   .num { @apply grid size-10 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white; background: linear-gradient(135deg, var(--brand), var(--violet)); }
   .link { @apply font-semibold text-brand-ink underline underline-offset-4; }
   .hero { background: radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 70%), radial-gradient(50rem 28rem at 0% 0%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 70%); }
+  .bone { @apply rounded-lg bg-line; animation: breathe 2.4s ease-in-out infinite; }
   .ring-fill { transition: stroke-dasharray .4s ease-out; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media print {
   :root, .dark { --page: #fff; --card: #fff; --ink: #000; --soft: #333; --line: #999; --brand-ink: #000; --tint: #fff; --good: #000; --warn: #000; --bad: #000; --shade: transparent; --good-bg: #fff; --warn-bg: #fff; --bad-bg: #fff; }
   .no-print { display: none !important; }

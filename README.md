@@ -14,7 +14,7 @@ Next.js, TypeScript, Tailwind CSS and Supabase. Everything needed runs on free p
 - Proof levels: only listed, used in work, quiz passed. GitHub repositories can count as proof
 - "What if I learn this?" simulator, job comparison, roadmap with a deadline
 - Quizzes for every skill, interview practice, progress history, printable report
-- College batches with totals only, English and Hindi, light and dark theme
+- English and Hindi, light and dark theme
 - With a Gemini key: AI reading of the resume, written suggestions, interview feedback
 - Optional: live job openings, weekly demand
 - `/analyze` does the whole journey without login: resume, score, job, gap, roadmap. Nothing is saved

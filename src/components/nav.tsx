@@ -10,7 +10,7 @@ function Links() {
   const items: [IconName, string, string][] = [
     ["home", "/dashboard", t("Dashboard", "डैशबोर्ड")], ["resume", "/resume", t("Resume & Skills", "रिज़्यूमे और स्किल")], ["jobs", "/jobs", t("Job Explorer", "जॉब खोजें")],
     ["gap", "/gap", t("Skill Gap", "स्किल गैप")], ["road", "/roadmap", t("Roadmap", "रोडमैप")], ["quiz", "/practice", t("Quiz & Interview", "क्विज़ और इंटरव्यू")],
-    ["compare", "/compare", t("Compare Jobs", "जॉब तुलना")], ["saved", "/saved", t("Saved Analyses", "सेव नतीजे")], ["college", "/college", t("College Batch", "कॉलेज बैच")],
+    ["compare", "/compare", t("Compare Jobs", "जॉब तुलना")], ["saved", "/saved", t("Saved Analyses", "सेव नतीजे")],
     ["user", "/profile", t("Profile", "प्रोफ़ाइल")], ["settings", "/settings", t("Settings", "सेटिंग")],
   ];
   return (

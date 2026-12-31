@@ -27,7 +27,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     [t("Does it cost anything?", "क्या पैसे लगते हैं?"), t("No.", "नहीं।")],
     [t("Do you keep my resume?", "क्या आप मेरा रिज़्यूमे रखते हैं?"), t("No. The file stays on your device. Its text is sent once to be analysed. Without login nothing is saved. With an account we save the marks, skills, short notes from the analysis and the file name.", "नहीं। फ़ाइल आपके डिवाइस पर रहती है। टेक्स्ट एक बार जाँचने के लिए जाता है। बिना लॉग इन कुछ सेव नहीं होता। खाते में अंक, स्किल, जाँच की छोटी बातें और फ़ाइल का नाम सेव होता है।")],
     [t("Does a high match mean I will get the job?", "क्या ज़्यादा मिलान मतलब नौकरी पक्की?"), t("No. It means your skills agree with a hand-made list for that role.", "नहीं। इसका मतलब है कि आपके स्किल उस जॉब की हाथ से बनी सूची से मिलते हैं।")],
-    [t("Can my teacher see my result?", "क्या मेरे टीचर मेरा नतीजा देख सकते हैं?"), t("Not by name. If you join a college batch, the teacher sees totals, and only from 5 students up.", "नाम से नहीं। कॉलेज बैच में जुड़ें तो टीचर को सिर्फ़ जोड़ दिखता है, वह भी 5 छात्रों से।")],
   ];
   return (
     <>

@@ -101,7 +101,7 @@ export function Uploader({ ai, onReport }: { ai: boolean; onReport?: (report: Re
       </details>
       {ai && <label className="mt-4 flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand" checked={useAi} disabled={Boolean(busy)} onChange={(e) => setUseAi(e.target.checked)} /><span><b>{t("Analyse with Gemini", "Gemini से जाँचें")}</b><span className="block text-soft">{t("The text goes to Google without your email, phone and links. On a free key Google may use it to improve its products.", "टेक्स्ट ईमेल, फ़ोन और लिंक हटाकर Google को जाता है। मुफ़्त key पर Google इसे अपने प्रोडक्ट सुधारने में ले सकता है।")}</span></span></label>}
       {stage > 0 && <ol className="mt-5 grid gap-2 sm:grid-cols-3">{steps.map((s, i) => <li key={s} className={`flex items-center gap-2 rounded-xl border px-3 py-2 font-semibold ${i < reached ? "border-line text-good" : i === reached ? "border-brand bg-tint text-brand-ink" : "border-line text-soft"}`}>{i < reached ? <Icon name="check" /> : <span className="w-5 text-center">{i + 1}</span>}{s}</li>)}</ol>}
-      {busy && <div role="status" className="mt-4 font-semibold"><progress className="animate-pulse" aria-hidden="true" /><p className="mt-2">{busy}</p></div>}
+      {busy && <div role="status" className="mt-4 font-semibold"><div className="bone h-2.5 rounded-full bg-brand" aria-hidden="true" /><p className="mt-2">{busy}</p></div>}
       <Message state={state} />
       {note && <p role="status" className="mt-3 rounded-xl bg-warn-bg px-4 py-3 font-semibold text-warn">{note}</p>}
       {markdown && !busy && (

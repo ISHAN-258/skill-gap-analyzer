@@ -19,7 +19,7 @@ export default async function Settings() {
           <section className="part"><h2>{t("Devices", "डिवाइस")}</h2><p className="mb-3 text-soft">{t("Used a college computer? End every login.", "कॉलेज के कंप्यूटर पर चलाया था? हर जगह से लॉग आउट करें।")}</p><ActionButton action={logoutEverywhere}>{t("Log out everywhere", "हर जगह से लॉग आउट")}</ActionButton></section>
           <section className="part"><h2>{t("Your data", "आपका डेटा")}</h2><p className="mb-3 text-soft">{t("Everything we saved about you, as one file.", "आपके बारे में सेव सब कुछ, एक फ़ाइल में।")}</p><a className="btn-quiet" href="/api/export" download>{t("Download my data", "मेरा डेटा डाउनलोड करें")}</a></section>
         </div>
-        <details className="part md:col-span-2"><summary className="text-xl font-bold text-bad">{t("Delete my account", "मेरा खाता मिटाएँ")}</summary><p className="mt-3">{t("Your skills, results, roadmap, quizzes and batches will be deleted. This cannot be undone.", "आपके स्किल, नतीजे, रोडमैप, क्विज़ और बैच मिट जाएँगे। यह वापस नहीं होगा।")}</p>
+        <details className="part md:col-span-2"><summary className="text-xl font-bold text-bad">{t("Delete my account", "मेरा खाता मिटाएँ")}</summary><p className="mt-3">{t("Your skills, results, roadmap and quizzes will be deleted. This cannot be undone.", "आपके स्किल, नतीजे, रोडमैप, और क्विज़ मिट जाएँगे। यह वापस नहीं होगा।")}</p>
           <div className="max-w-md"><ActionForm action={deleteAccount} submit={t("Delete my account for ever", "मेरा खाता हमेशा के लिए मिटाएँ")} quiet><Password name="confirm" label={t("Password", "पासवर्ड")} /></ActionForm></div></details>
       </div>
     </>

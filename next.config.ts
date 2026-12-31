@@ -10,6 +10,8 @@ const security = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // a page seen in the last 30 seconds opens again at once; saving anything clears this memory
+  experimental: { staleTimes: { dynamic: 30 } },
   async headers() {
     return [
       { source: "/:path*", headers: security },

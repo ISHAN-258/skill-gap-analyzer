@@ -65,7 +65,7 @@ before writing the results in the report.
 - `RESUMES` keeps the file name and marks. It does not keep the file or its text, to store less personal data.
 - `PROFILES` also keeps study hours, speed, style, deadline and GitHub name.
 - `ANALYSIS_RESULTS` also keeps the job title, the requirements used and readiness.
-- New tables: `quiz_attempts`, `batches`, `batch_members`, `role_demand`, `rate_limits`.
+- New tables: `quiz_attempts`, `role_demand`, `rate_limits`.
 
 ## Security checklist (table 8.2)
 

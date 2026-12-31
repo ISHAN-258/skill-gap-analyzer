@@ -66,25 +66,6 @@ it("counts tries", async () => {
   expect([await hit(), await hit(), await hit()]).toEqual([true, true, false]);
 });
 
-it("gives a teacher totals only, and only from five students", async () => {
-  await as(A, "insert into batches (owner_id, batch_name, code) values ($1, 'MCA 3', 'MCA3ABCD')", [A]);
-  const id = (await db.query<{ batch_id: string }>("select batch_id from batches")).rows[0].batch_id;
-  const report = async (who: string) => (await as<{ r: unknown }>(who, "select batch_report($1) as r", [id]))[0].r;
-  expect(await as(B, "select * from batches")).toEqual([]);
-  expect((await as<{ n: string }>(B, "select join_batch(' mca3abcd ') as n"))[0].n).toBe("MCA 3");
-  expect((await as<{ n: string }>(B, "select join_batch('WRONG') as n"))[0].n).toBeNull();
-  expect(await report(A)).toEqual({ members: 1, analysed: 1 });
-  for (let i = 1; i <= 4; i++) {
-    const u = `00000000-0000-0000-0000-00000000010${i}`;
-    await db.query("insert into auth.users values ($1, $2, '{}')", [u, `${i}@x.in`]);
-    await as(u, "select join_batch('MCA3ABCD')");
-    await analysis(u, i < 3 ? ["sql", "git"] : ["sql"]);
-  }
-  expect(await report(A)).toEqual({ members: 5, analysed: 5, average: 40, gaps: [{ id: "sql", students: 5 }, { id: "git", students: 2 }] });
-  expect(await report(B)).toBeNull();
-  expect(await as(A, "select * from batch_members")).toEqual([]);
-});
-
 it("removes everything of a deleted user", async () => {
   await db.query("delete from auth.users where id = $1", [B]);
   expect((await db.query("select 1 from analysis_results where user_id = $1", [B])).rows).toEqual([]);

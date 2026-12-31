@@ -1,5 +1,4 @@
 "use server";
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { aiFeedback } from "@/lib/ai";
@@ -9,7 +8,7 @@ import { PASS_MARK, QUIZ } from "@/lib/data/quiz";
 import { getPrefs } from "@/lib/prefs";
 import { getSkills, must, requireUser, underLimit } from "@/lib/session";
 import { adminDb } from "@/lib/supabase";
-import { run, Say, tooMany, type State } from "./shared";
+import { run, Say, tooMany } from "./shared";
 
 export type QuizResult = { score: number; total: number; passed: boolean; wrong: number[] };
 
@@ -45,49 +44,5 @@ export async function interviewFeedback(key: string, answer: string): Promise<{ 
     const reply = await aiFeedback(question.q, text.data, (await getPrefs()).lang === "hi" ? "Hindi" : "English");
     if (!reply) throw new Say(t("AI feedback is not answering now. The checklist above still works.", "AI अभी जवाब नहीं दे रहा। ऊपर की सूची काम कर रही है।"));
     return reply;
-  });
-}
-
-export async function createBatch(_: State, form: FormData): Promise<State> {
-  return run(async (t) => {
-    const { db, id } = await requireUser();
-    const name = String(form.get("name") ?? "").replace(/\s+/g, " ").trim();
-    if (name.length < 3 || name.length > 80) throw new Say(t("Give the batch a name of 3 to 80 characters.", "बैच का नाम 3 से 80 अक्षरों का रखें।"));
-    if (!(await underLimit("batch", id, 5, 86_400))) throw tooMany(t);
-    // no letters that look alike
-    const code = [...randomBytes(8)].map((b) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
-    must(await db.from("batches").insert({ owner_id: id, batch_name: name, code }).select("batch_id"));
-    revalidatePath("/college");
-    return { ok: t("Batch created. Share its code with the class.", "बैच बन गया। इसका कोड क्लास को दें।") };
-  });
-}
-
-export async function joinBatch(_: State, form: FormData): Promise<State> {
-  return run(async (t) => {
-    const { db, id } = await requireUser();
-    if (!(await underLimit("join", id, 10, 3600))) throw tooMany(t);
-    const { data, error } = await db.rpc("join_batch", { p_code: String(form.get("code") ?? "").slice(0, 20) });
-    if (error) throw new Error(`Database: ${error.code}`);
-    if (!data) throw new Say(t("No batch has this code.", "इस कोड का कोई बैच नहीं है।"));
-    revalidatePath("/college");
-    return { ok: t(`You joined ${data}.`, `आप ${data} में जुड़ गए।`) };
-  });
-}
-
-export async function leaveBatch(batch: string): Promise<State> {
-  return run(async () => {
-    const { db, id } = await requireUser();
-    must(await db.from("batch_members").delete().eq("batch_id", z.uuid().parse(batch)).eq("user_id", id).select("batch_id"));
-    revalidatePath("/college");
-    return {};
-  });
-}
-
-export async function deleteBatch(batch: string): Promise<State> {
-  return run(async () => {
-    const { db, id } = await requireUser();
-    must(await db.from("batches").delete().eq("batch_id", z.uuid().parse(batch)).eq("owner_id", id).select("batch_id"));
-    revalidatePath("/college");
-    return {};
   });
 }

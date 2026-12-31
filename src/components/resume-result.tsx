@@ -57,7 +57,7 @@ export function ResumeResult({ report, fileName, skills, children }: { report: R
       {ai && (ai.experience.length > 0 || ai.education.length > 0 || ai.certifications.length > 0) && (
         <div className="grid gap-5 lg:grid-cols-3">
           <Panel icon="jobs" color="" title={t("Experience", "अनुभव")} list={ai.experience} empty={t("None found.", "नहीं मिला।")} />
-          <Panel icon="college" color="" title={t("Education", "शिक्षा")} list={ai.education} empty={t("None found.", "नहीं मिला।")} />
+          <Panel icon="education" color="" title={t("Education", "शिक्षा")} list={ai.education} empty={t("None found.", "नहीं मिला।")} />
           <Panel icon="saved" color="" title={t("Certificates", "सर्टिफ़िकेट")} list={ai.certifications} empty={t("None found.", "नहीं मिला।")} />
         </div>
       )}

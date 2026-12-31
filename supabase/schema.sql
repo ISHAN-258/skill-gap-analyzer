@@ -93,20 +93,6 @@ create table if not exists public.quiz_attempts (
 );
 create index if not exists quiz_user on public.quiz_attempts (user_id, skill_id);
 
-create table if not exists public.batches (
-  batch_id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users on delete cascade,
-  batch_name varchar(80) not null,
-  code varchar(12) not null unique,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.batch_members (
-  batch_id uuid references public.batches on delete cascade,
-  user_id uuid references auth.users on delete cascade,
-  primary key (batch_id, user_id)
-);
-
 create table if not exists public.role_demand (
   role_id varchar(40) references public.job_roles on delete cascade,
   day date,
@@ -119,6 +105,11 @@ create table if not exists public.rate_limits (
   resets_at timestamptz not null,
   hits integer not null
 );
+
+-- the college batch feature was removed; this clears it from older databases
+drop function if exists public.join_batch(text);
+drop function if exists public.batch_report(uuid);
+drop table if exists public.batch_members, public.batches cascade;
 
 -- ---------- a profile for every new account ----------
 
@@ -141,7 +132,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['skills','job_roles','role_skill','role_demand','profiles','resumes','user_skill',
-    'analysis_results','recommendations','roadmap_steps','quiz_attempts','batches','batch_members','rate_limits']
+    'analysis_results','recommendations','roadmap_steps','quiz_attempts','rate_limits']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
@@ -175,22 +166,6 @@ grant select on public.quiz_attempts to authenticated;
 drop policy if exists "read own" on public.quiz_attempts;
 create policy "read own" on public.quiz_attempts for select to authenticated using ((select auth.uid()) = user_id);
 
-grant select, delete on public.batch_members to authenticated;
-drop policy if exists "own membership" on public.batch_members;
-create policy "own membership" on public.batch_members for select to authenticated using ((select auth.uid()) = user_id);
-drop policy if exists "leave" on public.batch_members;
-create policy "leave" on public.batch_members for delete to authenticated using ((select auth.uid()) = user_id);
-
-grant select, insert, delete on public.batches to authenticated;
-drop policy if exists "see own or joined" on public.batches;
-create policy "see own or joined" on public.batches for select to authenticated using (
-  (select auth.uid()) = owner_id
-  or exists (select 1 from public.batch_members m where m.batch_id = batches.batch_id and m.user_id = (select auth.uid())));
-drop policy if exists "create own" on public.batches;
-create policy "create own" on public.batches for insert to authenticated with check ((select auth.uid()) = owner_id);
-drop policy if exists "delete own" on public.batches;
-create policy "delete own" on public.batches for delete to authenticated using ((select auth.uid()) = owner_id);
-
 -- ---------- functions ----------
 
 -- counts one try; true while under the limit
@@ -208,46 +183,6 @@ begin
   return n <= p_max;
 end $$;
 
-create or replace function public.join_batch(p_code text) returns text
-language plpgsql security definer set search_path = '' as $$
-declare b public.batches;
-begin
-  select * into b from public.batches where code = upper(trim(p_code));
-  if b.batch_id is null or auth.uid() is null then return null; end if;
-  insert into public.batch_members (batch_id, user_id) values (b.batch_id, auth.uid()) on conflict do nothing;
-  return b.batch_name;
-end $$;
-
--- totals only, for the batch owner, and only when 5 or more members have an analysis
-create or replace function public.batch_report(p_batch uuid) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
-declare members integer; result jsonb;
-begin
-  if not exists (select 1 from public.batches where batch_id = p_batch and owner_id = auth.uid()) then return null; end if;
-  select count(*) into members from public.batch_members where batch_id = p_batch;
-
-  with latest as (
-    select distinct on (a.user_id) a.user_id, a.match_percent, a.gap_details
-    from public.analysis_results a
-    join public.batch_members m on m.user_id = a.user_id and m.batch_id = p_batch
-    order by a.user_id, a.created_at desc
-  ), gaps as (
-    select s.id, count(*)::int as students
-    from latest l cross join lateral jsonb_array_elements_text(l.gap_details -> 'missing') as s(id)
-    group by s.id having count(*) >= 2 order by count(*) desc, s.id limit 10
-  )
-  select jsonb_build_object('members', members, 'analysed', count(*))
-    || case when count(*) < 5 then '{}'::jsonb else jsonb_build_object(
-      'average', round(avg(match_percent)),
-      'gaps', coalesce((select jsonb_agg(to_jsonb(g)) from gaps g), '[]'::jsonb)) end
-  into result from latest;
-  return result;
-end $$;
-
 revoke all on function public.new_user_profile() from public, anon, authenticated;
 revoke all on function public.hit_limit(text, integer, integer) from public, anon, authenticated;
-revoke all on function public.join_batch(text) from public, anon;
-revoke all on function public.batch_report(uuid) from public, anon;
 grant execute on function public.hit_limit(text, integer, integer) to service_role;
-grant execute on function public.join_batch(text) to authenticated;
-grant execute on function public.batch_report(uuid) to authenticated;
