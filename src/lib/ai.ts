@@ -83,3 +83,9 @@ export async function aiFeedback(question: string, answer: string, language: str
   );
   return "data" in out ? out.data : null;
 }
+
+/** One tiny question, to see whether the key and the model work. */
+export async function aiWorks(): Promise<AiProblem | null> {
+  const out = await ask('Return JSON {"ok": true}.', "ping", z.object({ ok: z.boolean() }));
+  return "problem" in out ? out.problem : null;
+}

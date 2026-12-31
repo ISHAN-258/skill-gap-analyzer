@@ -7,8 +7,9 @@ import type { State } from "@/actions/shared";
 import type { AiProblem } from "@/lib/ai";
 import { SKILL } from "@/lib/data/skills";
 import type { T } from "@/lib/i18n";
-import { readResume } from "@/lib/reader";
+import { readResume, readText } from "@/lib/reader";
 import type { Report } from "@/lib/resume";
+import { SAMPLE_RESUME } from "@/lib/sample";
 import { Message } from "./form";
 import { Icon } from "./icon";
 import { proofName } from "./labels";
@@ -38,11 +39,11 @@ export function Uploader({ ai, onReport }: { ai: boolean; onReport?: (report: Re
   const [saved, setSaved] = useState(false);
   const [saving, start] = useTransition();
 
-  async function take(file?: File) {
+  async function take(file?: File | { name: string; text: string }) {
     if (!file || busy) return;
     setState({}); setNote(""); setFound(null); setSaved(false); setMarkdown(""); setStage(1);
     try {
-      const text = await readResume(file, setBusy, t);
+      const text = "text" in file && typeof file.text === "string" ? readText(file.text) : await readResume(file as File, setBusy, t);
       setMarkdown(text);
       setStage(2);
       setBusy(useAi ? t("Gemini is reading your resume…", "Gemini रिज़्यूमे पढ़ रहा है…") : t("Checking your resume…", "रिज़्यूमे जाँचा जा रहा है…"));
@@ -90,6 +91,14 @@ export function Uploader({ ai, onReport }: { ai: boolean; onReport?: (report: Re
         <p className="mt-3 text-soft">{t("PDF, DOCX, JPG, PNG or WebP, up to 10 MB", "PDF, DOCX, JPG, PNG या WebP, 10 MB तक")}</p>
         <input ref={input} type="file" aria-label={t("Resume file", "रिज़्यूमे फ़ाइल")} className="hidden" accept=".pdf,.docx,image/jpeg,image/png,image/webp" onChange={(e) => take(e.target.files?.[0])} />
       </div>
+      <details className="mt-4 rounded-xl border border-line px-4">
+        <summary className="min-h-11 py-3 font-semibold">{t("No file? Paste the text or try a sample", "फ़ाइल नहीं है? टेक्स्ट पेस्ट करें या नमूना देखें")}</summary>
+        <form className="pb-4" onSubmit={(e) => { e.preventDefault(); take({ name: t("Pasted text", "पेस्ट किया टेक्स्ट"), text: String(new FormData(e.currentTarget).get("resume") ?? "") }); }}>
+          <label className="font-semibold">{t("Resume text", "रिज़्यूमे का टेक्स्ट")}<textarea className="field" name="resume" rows={6} maxLength={60000} /></label>
+          <div className="mt-3 flex flex-wrap gap-2"><button className="btn-quiet" disabled={Boolean(busy)}>{t("Analyse this text", "यह टेक्स्ट जाँचें")}</button>
+            {onReport && <button type="button" className="btn-quiet" disabled={Boolean(busy)} onClick={() => take({ name: t("Sample resume (made up)", "नमूना रिज़्यूमे (काल्पनिक)"), text: SAMPLE_RESUME })}>{t("Use a sample resume", "नमूना रिज़्यूमे लें")}</button>}</div>
+        </form>
+      </details>
       {ai && <label className="mt-4 flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand" checked={useAi} disabled={Boolean(busy)} onChange={(e) => setUseAi(e.target.checked)} /><span><b>{t("Analyse with Gemini", "Gemini से जाँचें")}</b><span className="block text-soft">{t("The text goes to Google without your email, phone and links. On a free key Google may use it to improve its products.", "टेक्स्ट ईमेल, फ़ोन और लिंक हटाकर Google को जाता है। मुफ़्त key पर Google इसे अपने प्रोडक्ट सुधारने में ले सकता है।")}</span></span></label>}
       {stage > 0 && <ol className="mt-5 grid gap-2 sm:grid-cols-3">{steps.map((s, i) => <li key={s} className={`flex items-center gap-2 rounded-xl border px-3 py-2 font-semibold ${i < reached ? "border-line text-good" : i === reached ? "border-brand bg-tint text-brand-ink" : "border-line text-soft"}`}>{i < reached ? <Icon name="check" /> : <span className="w-5 text-center">{i + 1}</span>}{s}</li>)}</ol>}
       {busy && <div role="status" className="mt-4 font-semibold"><progress className="animate-pulse" aria-hidden="true" /><p className="mt-2">{busy}</p></div>}

@@ -27,7 +27,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <footer className="mx-auto mt-14 max-w-6xl no-print border-t border-line px-4 py-8 text-soft">
         {missing.length > 0 && (
           <details className="mb-5"><summary className="min-h-11 py-2 font-semibold text-ink">{t("Accounts are not open yet: note for the site owner", "खाते अभी चालू नहीं: साइट के मालिक के लिए")}</summary>
-            <p className="break-words">{t("Add these in Vercel, Settings, Environment Variables, then redeploy. The README says where each comes from:", "इन्हें Vercel, Settings, Environment Variables में डालें, फिर redeploy करें। README में लिखा है कि कौन-सा कहाँ मिलेगा:")} <b>{missing.join(", ")}</b></p></details>
+            <p className="break-words">{t("Add these in Vercel, Settings, Environment Variables, then redeploy. The README says where each comes from:", "इन्हें Vercel, Settings, Environment Variables में डालें, फिर redeploy करें। README में लिखा है कि कौन-सा कहाँ मिलेगा:")} <b>{missing.join(", ")}</b></p><Link className="link inline-block py-2" href="/setup">{t("Check the setup", "सेटअप जाँचें")}</Link></details>
         )}
         <p>{t("The hours and matches are guidance. They do not promise a job.", "घंटे और मिलान सलाह हैं। ये नौकरी का वादा नहीं हैं।")}</p>
         <p className="mt-2 flex flex-wrap gap-x-6"><Link className="link py-2" href="/privacy">{t("What we save about you", "हम आपका क्या सेव करते हैं")}</Link></p>

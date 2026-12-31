@@ -154,3 +154,6 @@ export async function readResume(file: File, say: Say, t: T): Promise<string> {
   else throw new Error(t("This is not a PDF, DOCX, JPG, PNG or WebP file.", "यह PDF, DOCX, JPG, PNG या WebP फ़ाइल नहीं है।"));
   return toMarkdown(lines).replaceAll("\0", "").slice(0, 60_000);
 }
+
+/** For text that was pasted instead of uploaded. */
+export const readText = (text: string) => toMarkdown(plain(text)).replaceAll("\0", "").slice(0, 60_000);

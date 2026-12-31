@@ -51,6 +51,9 @@ Next.js, TypeScript, Tailwind CSS and Supabase. Everything needed runs on free p
 Without the three Supabase keys the site opens, `/analyze` and `/demo` work, and the footer names what is missing.
 Add only `GEMINI_API_KEY` and redeploy, and `/analyze` uses Gemini.
 
+Open `/setup` on the live site to see whether each key works. It never shows a key.
+For a demo, turn off **Confirm email** in Supabase (Authentication, Sign In / Providers, Email), or its email limit can stop new accounts.
+
 ## Run on your computer
 
 Needs Node.js 22 or newer.
