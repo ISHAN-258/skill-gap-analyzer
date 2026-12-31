@@ -26,7 +26,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
             <p className="break-words">{t("Add these in Vercel, Settings, Environment Variables, then redeploy. The README says where each comes from:", "इन्हें Vercel, Settings, Environment Variables में डालें, फिर redeploy करें। README में लिखा है कि कौन-सा कहाँ मिलेगा:")} <b>{missing.join(", ")}</b></p></details>
         )}
         <p>{t("The hours and matches are guidance. They do not promise a job.", "घंटे और मिलान सलाह हैं। ये नौकरी का वादा नहीं हैं।")}</p>
-        <p className="mt-2 flex flex-wrap gap-x-6"><Link className="link py-2" href="/privacy">{t("What we save about you", "हम आपका क्या सेव करते हैं")}</Link><a className="link py-2" href="https://ishantripathi.in">An Ishan build</a></p>
+        <p className="mt-2 flex flex-wrap gap-x-6"><Link className="link py-2" href="/privacy">{t("What we save about you", "हम आपका क्या सेव करते हैं")}</Link></p>
       </footer>
     </>
   );
