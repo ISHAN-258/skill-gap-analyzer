@@ -1,22 +1,23 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "./icon";
 import { useT } from "./lang";
 
 function Links() {
   const path = usePathname();
   const t = useT();
-  const items = [
-    ["/dashboard", t("Dashboard", "डैशबोर्ड")], ["/resume", t("Resume & Skills", "रिज़्यूमे और स्किल")], ["/jobs", t("Job Explorer", "जॉब खोजें")],
-    ["/gap", t("Skill Gap", "स्किल गैप")], ["/roadmap", t("Roadmap", "रोडमैप")], ["/practice", t("Quiz & Interview", "क्विज़ और इंटरव्यू")],
-    ["/compare", t("Compare Jobs", "जॉब तुलना")], ["/saved", t("Saved Analyses", "सेव नतीजे")], ["/college", t("College Batch", "कॉलेज बैच")],
-    ["/profile", t("Profile", "प्रोफ़ाइल")], ["/settings", t("Settings", "सेटिंग")],
+  const items: [IconName, string, string][] = [
+    ["home", "/dashboard", t("Dashboard", "डैशबोर्ड")], ["resume", "/resume", t("Resume & Skills", "रिज़्यूमे और स्किल")], ["jobs", "/jobs", t("Job Explorer", "जॉब खोजें")],
+    ["gap", "/gap", t("Skill Gap", "स्किल गैप")], ["road", "/roadmap", t("Roadmap", "रोडमैप")], ["quiz", "/practice", t("Quiz & Interview", "क्विज़ और इंटरव्यू")],
+    ["compare", "/compare", t("Compare Jobs", "जॉब तुलना")], ["saved", "/saved", t("Saved Analyses", "सेव नतीजे")], ["college", "/college", t("College Batch", "कॉलेज बैच")],
+    ["user", "/profile", t("Profile", "प्रोफ़ाइल")], ["settings", "/settings", t("Settings", "सेटिंग")],
   ];
   return (
     <ul className="space-y-1">
-      {items.map(([href, name]) => {
+      {items.map(([icon, href, name]) => {
         const on = path === href || path.startsWith(`${href}/`);
-        return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 font-medium ${on ? "bg-paint font-bold text-[#22282a]" : "hover:bg-tint"}`}>{name}</Link></li>;
+        return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold ${on ? "bg-tint text-brand-ink" : "text-soft hover:bg-tint hover:text-ink"}`}><Icon name={icon} />{name}</Link></li>;
       })}
     </ul>
   );

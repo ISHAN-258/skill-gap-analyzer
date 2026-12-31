@@ -15,8 +15,10 @@ Next.js, TypeScript, Tailwind CSS and Supabase. Everything needed runs on free p
 - "What if I learn this?" simulator, job comparison, roadmap with a deadline
 - Quizzes for every skill, interview practice, progress history, printable report
 - College batches with totals only, English and Hindi, light and dark theme
-- Optional: AI resume reading and interview feedback, live job openings, weekly demand
-- `/demo` works without login or keys
+- With a Gemini key: AI reading of the resume, written suggestions, interview feedback
+- Optional: live job openings, weekly demand
+- `/analyze` does the whole journey without login: resume, score, job, gap, roadmap. Nothing is saved
+- `/demo` shows a made-up student
 
 ## Set up Supabase (needed for login)
 
@@ -40,13 +42,14 @@ Next.js, TypeScript, Tailwind CSS and Supabase. Everything needed runs on free p
 | `SUPABASE_ANON_KEY` | Yes | Same page: the `anon` or publishable key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Same page: the `service_role` or secret key. Never share it |
 | `SITE_URL` | With your own domain | For example `https://example.com` |
-| `GEMINI_API_KEY` | No | https://aistudio.google.com |
+| `GEMINI_API_KEY` | For the AI analysis | https://aistudio.google.com |
 | `GEMINI_MODEL` | No | Only to use another model than the default |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | No | https://developer.adzuna.com |
 | `CRON_SECRET` | With Adzuna | Any random text of 16+ characters. Lets Vercel run the weekly demand count |
 | `GITHUB_TOKEN` | No | GitHub token without any permission, for more checks per hour |
 
-Without the three Supabase keys the site opens, the demo works, and the home page names what is missing.
+Without the three Supabase keys the site opens, `/analyze` and `/demo` work, and the footer names what is missing.
+Add only `GEMINI_API_KEY` and redeploy, and `/analyze` uses Gemini.
 
 ## Run on your computer
 
@@ -97,11 +100,21 @@ new `supabase/setup.sql` in Supabase. Tests check that every skill has a quiz an
 | `public/vendor` | pdf.js and Tesseract.js with their licences |
 | `docs/report-values.md` | Real values for the blanks in the project report |
 
+## How a resume is analysed
+
+1. The browser reads the file: pdf.js for PDF, Tesseract.js for scans and photos, the XML inside for DOCX (`src/lib/reader.ts`).
+2. The lines become Markdown with headings and lists (`src/lib/markdown.ts`). The page shows it and offers it as a `.md` file.
+3. The server removes email, phone and links and sends the Markdown to Gemini (`src/lib/ai.ts`). The key stays on the server.
+4. Fixed rules give the score (`src/lib/resume.ts`). Gemini adds skills it found, a summary and suggestions.
+5. If Gemini does not answer, the page says why and shows the result of the fixed rules.
+
+Limits for `/analyze`: 20 resumes and 10 Gemini calls an hour for one address, 300 Gemini calls a day for all visitors.
+Without Supabase each Vercel server counts for itself, so these limits are then approximate.
+
 ## Design
 
-The job is a destination and the score is a highway milestone: the paint shows the match, the stone shows study
-hours left. Colours are named in `src/app/globals.css`. Headings use Khand, text uses Anek (licences in `docs/font-licences.txt`).
-If the roadmap page changes, take a new `public/roadmap.webp` from `/demo` at phone size.
+The look follows the output screens in chapter 6 of the project report: light page, white cards, indigo to purple, sidebar
+after login. Colours are named in `src/app/globals.css`. The font is Anek (licence in `docs/font-licences.txt`).
 
 ## Limits
 

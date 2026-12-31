@@ -12,19 +12,25 @@ const HEADINGS: [Section, RegExp][] = [
   ["other", /^(summary|objective|career objective|profile|about( me)?|achievements|awards|hobbies|interests|languages|declaration|personal (details|information)|contact|references|extra ?-?curricular.*)$/],
 ];
 
+/** Finds a section heading such as "Technical Skills" or "Certifications: Python basics". */
+export function sectionOf(line: string): { key: Section; title: string; rest: string } | null {
+  const [label, ...rest] = line.replace(/^#{1,6}\s+/, "").split(":");
+  const head = label.toLowerCase().replace(/&/g, "and").replace(/[^a-z\s-]/g, "").replace(/\s+/g, " ").trim();
+  const hit = head.length < 45 && HEADINGS.find(([, re]) => re.test(head));
+  return hit ? { key: hit[0], title: label.trim(), rest: rest.join(":").trim() } : null;
+}
+
 export function splitSections(text: string): Record<Section, string[]> {
   const out: Record<Section, string[]> = { projects: [], experience: [], education: [], certifications: [], skills: [], other: [] };
   let now: Section = "other";
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const [label, ...rest] = line.split(":");
-    const head = label.toLowerCase().replace(/&/g, "and").replace(/[^a-z\s-]/g, "").replace(/\s+/g, " ").trim();
-    const hit = head.length < 45 && HEADINGS.find(([, re]) => re.test(head));
+    const hit = sectionOf(line);
     if (hit) {
-      now = hit[0];
-      if (rest.join(":").trim()) out[now].push(rest.join(":").trim());
-    } else out[now].push(line);
+      now = hit.key;
+      if (hit.rest) out[now].push(hit.rest);
+    } else out[now].push(line.replace(/^#{1,6}\s+/, ""));
   }
   return out;
 }
@@ -35,6 +41,12 @@ export type TipKey = "skills" | "projects" | "projectTech" | "experience" | "edu
 export type Report = {
   score: number; categories: Category[]; strengths: TipKey[]; tips: TipKey[];
   skills: { id: string; evidence: Evidence }[]; projects: string[];
+  /** What Gemini read, when it was used. It never changes the score, except by finding more skills. */
+  ai?: AiNotes;
+};
+export type AiNotes = {
+  summary: string; projects: string[]; experience: string[]; education: string[]; certifications: string[];
+  strengths: string[]; suggestions: string[]; otherSkills: string[];
 };
 
 /** Marks for each category add up to 100. */

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Empty, PageHead, Stone } from "@/components/ui";
+import { Icon, type IconName } from "@/components/icon";
+import { Empty, PageHead } from "@/components/ui";
 import { SKILL } from "@/lib/data/skills";
-import { analyse, hoursLeft, recommend, simulate } from "@/lib/match";
+import { analyse, recommend, simulate } from "@/lib/match";
 import { getT } from "@/lib/prefs";
 import { getCurrentAnalysis, getSkills, must, requireUser } from "@/lib/session";
 
@@ -20,22 +21,19 @@ export default async function Dashboard() {
   const have = new Set(now?.items.filter((i) => i.status === "matched").map((i) => i.id));
   const done = steps.filter((s) => (s.skill_id ? have.has(s.skill_id) : s.done_at)).length;
   const best = current ? simulate(held, current.requirements, profile.pace)[0] : undefined;
-  const cards = [
-    [t("Resume score", "रिज़्यूमे अंक"), resume ? `${resume.score}/100` : t("Not added", "नहीं दिया"), "/resume"],
-    [t("Target job", "चुनी जॉब"), current?.job_title ?? t("Not chosen", "नहीं चुनी"), current ? "/gap" : "/jobs"],
-    [t("Job readiness", "जॉब की तैयारी"), now ? `${Math.round(now.ready)}%` : t("No job yet", "जॉब चुनें"), "/gap"],
-    [t("Roadmap done", "रोडमैप पूरा"), steps.length ? `${done}/${steps.length}` : t("No roadmap", "नहीं बना"), "/roadmap"],
+  const cards: [IconName, string, string, string][] = [
+    ["resume", t("Resume score", "रिज़्यूमे अंक"), resume ? `${resume.score}/100` : t("Not added", "नहीं दिया"), "/resume"],
+    ["jobs", t("Target job", "चुनी जॉब"), current?.job_title ?? t("Not chosen", "नहीं चुनी"), current ? "/gap" : "/jobs"],
+    ["gap", t("Job readiness", "जॉब की तैयारी"), now ? `${Math.round(now.ready)}%` : t("No job yet", "जॉब चुनें"), "/gap"],
+    ["chart", t("Learning progress", "सीखने की प्रगति"), steps.length ? `${Math.round((done / steps.length) * 100)}%` : "0%", "/roadmap"],
   ];
   return (
     <>
-      <PageHead title={`${t("Hello", "नमस्ते")}, ${profile.full_name}`} />
-      <div className={now ? "grid items-center gap-x-12 gap-y-6 md:grid-cols-[15rem_1fr]" : ""}>
-        {now && current && <Link href="/gap" className="block"><Stone t={t} name={current.job_title} match={now.match} hours={hoursLeft(now.items, profile.pace)} /></Link>}
-        <ul className="divide-y divide-line border-y border-line">
-          {cards.map(([name, value, href]) => <li key={name}><Link href={href} className="flex min-h-14 items-center justify-between gap-6 px-1 hover:bg-tint"><span className="text-soft">{name}</span><b className="min-w-0 text-right font-sign text-2xl leading-tight font-semibold break-words">{value}</b></Link></li>)}
-        </ul>
-      </div>
-      <div className="mt-9 space-y-9">
+      <PageHead title={`${t("Hello", "नमस्ते")}, ${profile.full_name}`} text={t("Continue your learning journey.", "अपना सीखने का सफ़र आगे बढ़ाएँ।")} />
+      <ul className="grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        {cards.map(([icon, name, value, href]) => <li key={name}><Link href={href} className="part flex h-full items-start justify-between gap-3 hover:border-brand sm:p-5"><span className="min-w-0"><span className="block text-soft">{name}</span><b className="block text-xl leading-tight break-words">{value}</b></span><span className="chip"><Icon name={icon} /></span></Link></li>)}
+      </ul>
+      <div className="mt-5 space-y-5">
         {!held.length && <Empty title={t("Start with your skills", "अपने स्किल से शुरू करें")} text={t("Upload a resume or type your skills.", "रिज़्यूमे दें या स्किल लिखें।")} href="/resume" action={t("Add my skills", "मेरे स्किल जोड़ें")} />}
         {held.length > 0 && !current && <Empty title={t("Now choose a job", "अब जॉब चुनें")} text={t(`You have ${held.length} skills. Pick a job to see your gap.`, `आपके ${held.length} स्किल हैं। कमी देखने के लिए जॉब चुनें।`)} href="/jobs" action={t("See jobs", "जॉब देखें")} />}
         {held.length > 0 && best && (

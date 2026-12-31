@@ -1,55 +1,63 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { T } from "@/lib/i18n";
+import { Icon } from "./icon";
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2 font-sign text-[1.35rem] leading-none font-semibold">
-      <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true"><path d="M5 30V15a11 11 0 0 1 22 0v15Z" fill="#fcfdf9" stroke="#22282a" strokeWidth="2" /><path d="M5 16v-1a11 11 0 0 1 22 0v1Z" fill="#f5b700" stroke="#22282a" strokeWidth="2" /><path d="M10 22h12M12.5 26h7" stroke="#22282a" strokeWidth="2.2" /></svg>
+    <span className="flex items-center gap-2.5 text-lg leading-none font-extrabold tracking-tight">
+      <svg viewBox="0 0 32 32" className="size-9 shrink-0" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5a43e8" /><path d="M7 23.5h5.5v-6H18v-6h6" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><circle cx="24" cy="23.5" r="2" fill="#d6d2ff" /></svg>
       Skill Gap Analyzer
     </span>
   );
 }
 
-/** The score of the whole app: a highway milestone. The paint shows the match, the stone the study hours left. */
-export function Stone({ t, name, match, hours }: { t: T; name: string; match: number; hours: number }) {
+/** A score as a ring. Sizes are SVG attributes, so no inline styles are needed. */
+export function Ring({ value, label, unit = "%" }: { value: number; label: string; unit?: "%" | "" }) {
   return (
-    <div className="stone" role="img" aria-label={`${t("Skill match", "स्किल मिलान")}: ${match}%. ${name}: ${hours} ${t("study hours left", "घंटे की पढ़ाई बाकी")}`}>
-      <div className="stone-cap">{Math.round(match)}%</div>
-      <div className="stone-body">
-        <span className="stone-name">{name}</span>
-        <span className="stone-hours">{hours}</span>
-        <span className="text-xl leading-none">{t("study hours left", "घंटे की पढ़ाई बाकी")}</span>
-      </div>
-    </div>
-  );
-}
-
-/** Asphalt with a yellow line that grows as the job gets nearer. Widths are SVG attributes, so no inline styles are needed. */
-export function Road({ value }: { value: number }) {
-  return (
-    <svg className="block h-9 w-full bg-road" aria-hidden="true">
-      <line x1="0" x2="100%" y1="18" y2="18" stroke="#fcfdf9" strokeWidth="3" strokeDasharray="18 14" opacity=".75" />
-      <rect className="road-fill" x="0" y="13" width={`${value}%`} height="10" fill="#f5b700" />
+    <svg viewBox="0 0 120 120" className="mx-auto size-40" role="img" aria-label={label}>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" strokeWidth="12" />
+      {value > 0 && <circle className="ring-fill" cx="60" cy="60" r="50" fill="none" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`} transform="rotate(-90 60 60)" />}
+      <text x="60" y={unit ? 70 : 66} textAnchor="middle" fontSize="29" fontWeight="800" fill="var(--ink)">{Math.round(value)}{unit}</text>
+      {!unit && <text x="60" y="84" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--soft)">/ 100</text>}
     </svg>
   );
 }
 
-/** Match and readiness in words beside the stone. */
-export function Facts({ t, match, ready, note }: { t: T; match: number; ready: number; note?: string }) {
+const stage = (t: T, ready: number) => (ready >= 80 ? t("Job ready", "जॉब के लिए तैयार") : ready >= 50 ? t("On track to job ready", "तैयारी सही राह पर") : ready >= 25 ? t("Getting there", "आगे बढ़ रहे हैं") : t("Just starting", "अभी शुरुआत है"));
+
+/** Readiness as the ring, with the skill match and the study hours below it. */
+export function ScoreCard({ t, name, match, ready, hours }: { t: T; name: string; match: number; ready: number; hours: number }) {
   return (
-    <dl className="divide-y divide-line border-y border-line">
-      <div className="flex items-center gap-4 py-3"><dd className="order-first w-22 shrink-0 font-sign text-5xl leading-none font-semibold">{Math.round(match)}%</dd><dt><b>{t("Skill match", "स्किल मिलान")}</b>{note && <span className="block text-soft">{note}</span>}</dt></div>
-      <div className="flex items-center gap-4 py-3" role="group" aria-label={`${t("Job readiness", "जॉब की तैयारी")}: ${ready}%`}><dd className="order-first w-22 shrink-0 font-sign text-5xl leading-none font-semibold">{Math.round(ready)}%</dd><dt><b>{t("Job readiness", "जॉब की तैयारी")}</b><span className="block text-soft">{t("Counts proof. Pass quizzes to raise it.", "सबूत गिनता है। क्विज़ पास करके बढ़ाएँ।")}</span></dt></div>
-    </dl>
+    <section className="part text-center">
+      <h2 className="text-lg">{t("Job readiness score", "जॉब की तैयारी का अंक")}</h2>
+      <div className="mt-3" role="group" aria-label={`${t("Job readiness", "जॉब की तैयारी")}: ${ready}%`}>
+        <Ring value={ready} label={`${t("Skill match", "स्किल मिलान")}: ${match}%. ${name}: ${hours} ${t("study hours left", "घंटे की पढ़ाई बाकी")}`} />
+      </div>
+      <p className="mt-2 font-semibold text-brand-ink">{stage(t, ready)}</p>
+      <dl className="mt-4 grid grid-cols-2 divide-x divide-line border-t border-line pt-4">
+        <div className="flex flex-col-reverse px-1"><dt className="leading-tight text-soft">{t("Skill match", "स्किल मिलान")}</dt><dd className="text-2xl font-extrabold">{Math.round(match)}%</dd></div>
+        <div className="flex flex-col-reverse px-1"><dt className="leading-tight text-soft">{t("Study hours left", "पढ़ाई के घंटे बाकी")}</dt><dd className="text-2xl font-extrabold">{hours}</dd></div>
+      </dl>
+    </section>
   );
+}
+
+export function Priority({ t, weight }: { t: T; weight: number }) {
+  const [text, color] = weight >= 3 ? [t("High", "ज़्यादा"), "bg-bad-bg text-bad"] : weight === 2 ? [t("Medium", "मध्यम"), "bg-warn-bg text-warn"] : [t("Low", "कम"), "bg-tint text-brand-ink"];
+  return <span className={`shrink-0 self-start rounded-lg px-2.5 py-1 text-base leading-tight font-bold ${color}`}>{text}</span>;
+}
+
+export function Tags({ list }: { list: string[] }) {
+  return <ul className="flex flex-wrap gap-2">{list.map((x) => <li key={x} className="tag break-words">{x}</li>)}</ul>;
 }
 
 export function Empty({ title, text, href, action }: { title: string; text: string; href?: string; action?: string }) {
   return (
-    <section className="part py-8">
-      <h2>{title}</h2>
-      <p className="mt-2 max-w-md text-soft">{text}</p>
+    <section className="part py-10 text-center">
+      <span className="chip mx-auto size-14"><Icon name="upload" className="size-7" /></span>
+      <h2 className="mt-4">{title}</h2>
+      <p className="mx-auto mt-2 max-w-md text-soft">{text}</p>
       {href && <Link href={href} className="btn mt-6">{action}</Link>}
     </section>
   );
@@ -57,8 +65,8 @@ export function Empty({ title, text, href, action }: { title: string; text: stri
 
 export function PageHead({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0"><h1 className="break-words">{title}</h1>{text && <p className="mt-1 max-w-2xl text-soft">{text}</p>}</div>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0"><h1 className="break-words">{title}</h1>{text && <p className="mt-1 max-w-2xl break-words text-soft">{text}</p>}</div>
       {children && <div className="no-print flex flex-wrap gap-2">{children}</div>}
     </div>
   );

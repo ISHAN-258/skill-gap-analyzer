@@ -22,14 +22,14 @@ export default async function Roadmap() {
   const open = rows.map((r) => items.get(r.skill_id ?? "")).filter((i): i is Item => Boolean(i && i.status !== "matched"));
   const plans = new Map(plan(open, profile.hours_per_day, profile.pace, profile.deadline ? weeksUntil(profile.deadline) : null).map((p) => [p.id, p]));
   const steps: Step[] = rows.map((r) => (r.skill_id
-    ? { key: r.step_id, id: r.skill_id, kind: "skill", done: items.get(r.skill_id)?.status === "matched", plan: plans.get(r.skill_id) }
+    ? { key: r.step_id, id: r.skill_id, kind: "skill", done: items.get(r.skill_id)?.status === "matched", plan: plans.get(r.skill_id), weight: items.get(r.skill_id)?.weight }
     : { key: r.step_id, id: null, kind: r.guidance === "portfolio" ? "portfolio" : "interview", done: Boolean(r.done_at) }));
   const late = [...plans.values()].filter((p) => !p.fits).length;
   const certs = current.role_id ? ROLE[current.role_id]?.certs : null;
   return (
     <>
       <PageHead title={t("Roadmap", "रोडमैप")} text={current.job_title} />
-      <div className="space-y-9">
+      <div className="space-y-5">
         <details className="part" open={!profile.deadline}>
           <summary className="text-xl font-bold">{t("Your study plan", "आपका पढ़ाई का प्लान")}</summary>
           <ActionForm action={savePlan} submit={t("Update roadmap", "रोडमैप बदलें")} className="mt-3">

@@ -1,12 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { aiKey } from "@/lib/env";
-import { aiSkills } from "@/lib/ai";
 import { SKILL } from "@/lib/data/skills";
 import { checkGithub, githubCode } from "@/lib/github";
 import { normalise, type Evidence } from "@/lib/match";
-import { markResume, type Report } from "@/lib/resume";
+import { checkSent, examine, type Examined, type Sent } from "@/lib/examine";
+import type { Report } from "@/lib/resume";
 import { getSkills, must, requireUser, underLimit } from "@/lib/session";
 import { run, Say, tooMany, type State } from "./shared";
 
@@ -63,21 +62,17 @@ async function addAll(list: { id: string; evidence: Evidence }[], source: "resum
   return changes.length;
 }
 
-export async function submitResume(input: { text: string; fileName: string; ai: boolean }): Promise<{ error: string } | { report: Report; usedAi: boolean }> {
+export async function submitResume(input: Sent): Promise<{ error: string } | Examined> {
   return run(async (t) => {
     const { db, id } = await requireUser();
-    const { text, fileName, ai } = z.object({ text: z.string().max(60_000), fileName: z.string().max(300), ai: z.boolean() }).parse(input);
+    const { text, fileName, ai } = checkSent(input, t);
     if (!(await underLimit("resume", id, 20, 3600))) throw tooMany(t);
-    if ((text.match(/[A-Za-z]{2,}/g)?.length ?? 0) < 20) {
-      throw new Say(t("Very little text could be read. Try the PDF, a clearer photo, or add skills by hand.", "बहुत कम टेक्स्ट पढ़ा गया। PDF या साफ़ फ़ोटो दें, या स्किल खुद जोड़ें।"));
-    }
-    const found = ai && aiKey() && (await underLimit("ai", id, 15, 86_400)) ? await aiSkills(text) : null;
-    const report = markResume(text, found ?? []);
-    // only the marks are saved, never the file or its text
+    const out = await examine(text, ai, t, () => underLimit("ai", id, 15, 86_400));
+    // the file and its text are never saved
     const file_name = fileName.replace(/[\u0000-\u001f]/g, "").slice(-120) || "resume";
-    must(await db.from("resumes").insert({ user_id: id, file_name, score: report.score, report }).select("resume_id"));
+    must(await db.from("resumes").insert({ user_id: id, file_name, score: out.report.score, report: out.report }).select("resume_id"));
     refresh();
-    return { report, usedAi: found !== null };
+    return out;
   });
 }
 

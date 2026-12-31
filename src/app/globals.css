@@ -3,88 +3,74 @@
 
 @theme inline {
   --font-sans: var(--font-anek), var(--font-anek-hi), system-ui, sans-serif;
-  --font-sign: var(--font-khand), var(--font-khand-hi), var(--font-anek), sans-serif;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --shadow-lg: 0 10px 28px var(--shade);
+  --shadow-soft: 0 1px 2px var(--shade), 0 8px 24px -12px var(--shade);
+  --shadow-lg: 0 18px 44px -14px var(--shade);
   --color-page: var(--page);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
+  --color-edge: var(--edge);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-tint: var(--tint);
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
-  --color-road: var(--road);
-  --color-paint: var(--paint);
+  --color-good-bg: var(--good-bg);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad-bg: var(--bad-bg);
 }
-/* An Indian highway: green sign, yellow milestone paint, white stone, asphalt, grass verge, warning red. */
+/* The look of the project report: light page, white cards, indigo to purple. */
 :root {
   color-scheme: light;
-  --page: #eef2ea; --card: #fcfdf9; --ink: #22282a; --soft: #505a54; --line: #c9d1c4;
-  --brand: #0b5d3b; --brand-ink: #0b5d3b; --tint: #dfe9da; --good: #0b5d3b; --warn: #7a4a00; --bad: #a82218;
-  --road: #2b3133; --paint: #f5b700; --stone: #fcfdf9; --shade: rgb(34 66 42 / .2);
+  --page: #f6f7fd; --card: #fff; --ink: #14152e; --soft: #565a78; --line: #e1e3f2; --edge: #8b8fb0;
+  --brand: #4f46e5; --violet: #7c3aed; --brand-ink: #4338ca; --tint: #edeefe;
+  --good: #0a6b4b; --good-bg: #dcf5ea; --warn: #8a4a00; --warn-bg: #fdf0d3; --bad: #b3202e; --bad-bg: #fde6e8;
+  --shade: rgb(49 46 129 / .16);
 }
 .dark {
   color-scheme: dark;
-  --page: #1b2021; --card: #242b2b; --ink: #f1f4ec; --soft: #b7c1b6; --line: #434d48;
-  --brand: #17734a; --brand-ink: #86d9ac; --tint: #2c3b33; --good: #86d9ac; --warn: #f5c04a; --bad: #ff9d92;
-  --road: #0f1313; --shade: rgb(6 14 9 / .55);
+  --page: #0f1022; --card: #191a33; --ink: #f0f1ff; --soft: #b4b7d6; --line: #2f3156; --edge: #777ba6;
+  --brand: #5b52ee; --violet: #7c3aed; --brand-ink: #b4b1ff; --tint: #272851;
+  --good: #7be0b5; --good-bg: #143a2f; --warn: #f7c56b; --warn-bg: #40300f; --bad: #ffa3aa; --bad-bg: #47202b;
+  --shade: rgb(0 0 10 / .5);
 }
 @layer base {
   html { scroll-padding-top: 5rem; }
   body { @apply bg-page font-sans text-[1.0625rem] leading-normal text-ink antialiased; }
-  h1, h2 { @apply font-sign leading-[1.08] font-semibold text-balance; }
-  h1 { @apply text-4xl; }
-  h2 { @apply text-[1.65rem]; }
+  h1 { @apply text-[1.9rem] leading-tight font-extrabold tracking-tight text-balance sm:text-4xl; }
+  h2 { @apply text-xl leading-snug font-bold text-balance; }
   h3 { @apply font-bold; }
   button, summary, label:has(input[type="radio"], input[type="checkbox"]) { cursor: pointer; }
   button:disabled { cursor: default; opacity: .6; }
-  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  progress { @apply block h-2.5 w-full appearance-none overflow-hidden border-0 bg-road; }
-  progress::-webkit-progress-bar { background: var(--road); }
-  progress::-webkit-progress-value { background: var(--paint); }
-  progress::-moz-progress-bar { background: var(--paint); }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  progress { @apply block h-2.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-line; }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: linear-gradient(90deg, var(--brand), var(--violet)); border-radius: 99px; }
+  progress::-moz-progress-bar { background: var(--brand); border-radius: 99px; }
+  progress.good::-webkit-progress-value { background: #10a370; }
+  progress.good::-moz-progress-bar { background: #10a370; }
+  progress.warn::-webkit-progress-value { background: #e29a1c; }
+  progress.warn::-moz-progress-bar { background: #e29a1c; }
 }
 @layer components {
-  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2 text-center font-bold text-white hover:brightness-120; }
-  .btn-quiet { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-[1.5px] border-ink bg-transparent px-5 py-2 text-center font-bold text-ink hover:bg-tint; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-center font-bold text-white shadow-soft hover:brightness-110; background: linear-gradient(100deg, var(--brand), var(--violet)); }
+  .btn-quiet { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-edge bg-card px-5 py-2 text-center font-bold text-ink hover:border-brand hover:bg-tint; }
   .btn-text { @apply inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-brand-ink underline underline-offset-4 hover:bg-tint; }
-  /* a ruled part of the page, not a box */
-  .part { @apply border-t-2 border-ink pt-4 pb-2; }
-  /* a white sheet, only for forms that stand alone */
-  .sheet { @apply border border-line bg-card p-5 shadow-lg sm:p-7; }
-  .field { @apply mt-1 block min-h-12 w-full rounded-lg border-[1.5px] border-soft bg-card px-3 py-2 text-ink; }
-  .tag { @apply inline-block bg-paint px-2 text-base font-semibold text-[#22282a]; }
+  .part, .sheet { @apply rounded-2xl border border-line bg-card p-5 shadow-soft sm:p-6; }
+  .sheet { @apply shadow-lg sm:p-8; }
+  .field { @apply mt-1 block min-h-12 w-full rounded-xl border border-edge bg-card px-3 py-2 text-ink; }
+  .tag { @apply inline-flex items-center rounded-lg bg-tint px-2.5 py-1 text-base leading-tight font-semibold text-brand-ink; }
+  .chip { @apply grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-brand-ink; }
+  .num { @apply grid size-10 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white; background: linear-gradient(135deg, var(--brand), var(--violet)); }
   .link { @apply font-semibold text-brand-ink underline underline-offset-4; }
-
-  /* the milestone: always painted the same, by day and by night */
-  .stone { @apply mx-auto w-60 max-w-full text-center font-sign text-[#22282a]; filter: drop-shadow(0 10px 14px var(--shade)); }
-  .stone-cap { @apply flex h-24 items-end justify-center bg-paint pb-1 text-[2.6rem] leading-none; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-  .stone-body { @apply flex min-h-44 flex-col items-center justify-center px-3 py-3; background: #fcfdf9; }
-  .stone-name { @apply text-[1.55rem] leading-[1.05] break-words; }
-  .stone-hours { @apply text-[4.6rem] leading-[.95]; }
-  @media (min-width: 64rem) {
-    .stone-big .stone { @apply w-[21rem]; }
-    .stone-big .stone-cap { @apply h-36 pb-2 text-6xl; }
-    .stone-big .stone-body { @apply min-h-64; }
-    .stone-big .stone-name { @apply text-4xl; }
-    .stone-big .stone-hours { @apply text-[7.5rem]; }
-  }
-  .mini { @apply w-13 shrink-0 self-start text-center font-sign text-xl leading-none text-[#22282a]; }
-  .mini::before { content: ""; display: block; height: 1.1rem; background: var(--paint); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-  .mini > span { @apply block px-1 pt-1.5 pb-1; background: #fcfdf9; box-shadow: inset 0 0 0 1px var(--line); }
-  .sign { @apply rounded-xl bg-[#0b5d3b] text-white; box-shadow: inset 0 0 0 5px #0b5d3b, inset 0 0 0 7px #fff, 0 10px 28px var(--shade); }
-  .road-fill { transition: width .35s ease-out; }
+  .hero { background: radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 70%), radial-gradient(50rem 28rem at 0% 0%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 70%); }
+  .ring-fill { transition: stroke-dasharray .4s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
 @media print {
-  :root, .dark { --page: #fff; --card: #fff; --ink: #000; --soft: #333; --line: #999; --brand-ink: #000; --tint: #fff; --good: #000; --warn: #000; --bad: #000; --shade: transparent; }
+  :root, .dark { --page: #fff; --card: #fff; --ink: #000; --soft: #333; --line: #999; --brand-ink: #000; --tint: #fff; --good: #000; --warn: #000; --bad: #000; --shade: transparent; --good-bg: #fff; --warn-bg: #fff; --bad-bg: #fff; }
   .no-print { display: none !important; }
-  .part { break-inside: avoid; border-width: 1px 0 0; }
-  .stone, .stone-cap, .stone-body { print-color-adjust: exact; }
+  .part { break-inside: avoid; padding: .75rem 0; border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
 }

@@ -26,7 +26,7 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <PageHead title={t("Saved analyses", "सेव नतीजे")} text={t("Save a result after learning something new to see your progress.", "नया सीखने के बाद नतीजा सेव करें और प्रगति देखें।")} />
-      <div className="space-y-9">{[...groups].map(([title, list]) => {
+      <div className="space-y-5">{[...groups].map(([title, list]) => {
         const line = [...list].reverse();
         const first = line[0].match_percent, last = line[line.length - 1].match_percent;
         const x = (i: number) => 15 + (i * 370) / Math.max(1, line.length - 1);

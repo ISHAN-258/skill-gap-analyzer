@@ -1,5 +1,6 @@
-/** Reads the text of a resume inside the browser. Big libraries load only when needed. */
+/** Reads a resume inside the browser and gives it back as Markdown. Big libraries load only when needed. */
 import type { T } from "./i18n";
+import { toMarkdown, type Line } from "./markdown";
 
 const MAX_PAGES = 4;
 const MAX_SIDE = 2400;
@@ -8,8 +9,9 @@ type Source = HTMLCanvasElement;
 /* These two libraries are plain files in public/vendor, so only the used parts are described here. */
 type Worker = { recognize(x: Source): Promise<{ data: { text: string } }>; terminate(): void };
 type Tesseract = { default: { createWorker(lang: string, mode: number, options: object): Promise<Worker> } };
+type Piece = { str?: string; hasEOL?: boolean; transform?: number[]; width?: number; height?: number };
 type Page = {
-  getTextContent(): Promise<{ items: { str?: string; hasEOL?: boolean }[] }>;
+  getTextContent(): Promise<{ items: Piece[] }>;
   getViewport(x: { scale: number }): { width: number; height: number };
   render(x: object): { promise: Promise<void> };
 };
@@ -62,7 +64,31 @@ async function preparePhoto(file: File, t: T) {
   return canvas;
 }
 
-async function readPdf(file: File, say: Say, t: T) {
+const plain = (text: string): Line[] => text.split("\n").map((x) => ({ text: x }));
+
+/** Joins the pieces of a PDF page into lines, and keeps the font height that shows headings. */
+export function pdfLines(items: Piece[]): Line[] {
+  const lines: Line[] = [];
+  let now: Line | null = null;
+  let endX = 0, y = 0;
+  for (const p of items) {
+    if (p.str) {
+      const height = p.height || 0, x = p.transform?.[4] ?? 0, top = p.transform?.[5] ?? y;
+      if (now && height && Math.abs(top - y) > height * 0.6) { lines.push(now); now = null; }
+      if (now && x - endX > height * 0.15) now.text += " ";
+      now ??= { text: "", size: 0 };
+      now.text += p.str;
+      if (p.str.trim()) now.size = Math.max(now.size ?? 0, height);
+      endX = x + (p.width ?? 0);
+      if (height) y = top;
+    }
+    if (p.hasEOL && now) { lines.push(now); now = null; }
+  }
+  if (now) lines.push(now);
+  return lines;
+}
+
+async function readPdf(file: File, say: Say, t: T): Promise<Line[]> {
   const pdfjs = await load<Pdf>("/vendor/pdfjs/pdf.min.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
   const task = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
@@ -74,12 +100,9 @@ async function readPdf(file: File, say: Say, t: T) {
     });
     const pages: Page[] = [];
     for (let i = 1; i <= Math.min(pdf.numPages, MAX_PAGES); i++) pages.push(await pdf.getPage(i));
-    let text = "";
-    for (const page of pages) {
-      const { items } = await page.getTextContent();
-      text += `${items.map((x) => (x.str ?? "") + (x.hasEOL ? "\n" : " ")).join("")}\n`;
-    }
-    if (text.trim().split(/\s+/).length >= 30) return text;
+    const lines: Line[] = [];
+    for (const page of pages) lines.push(...pdfLines((await page.getTextContent()).items));
+    if (lines.map((l) => l.text).join(" ").trim().split(/\s+/).length >= 30) return lines;
 
     say(t("This PDF is a scan, so it is read like a photo…", "यह PDF स्कैन है, इसलिए फ़ोटो की तरह पढ़ी जा रही है…"));
     const canvases: Source[] = [];
@@ -92,22 +115,26 @@ async function readPdf(file: File, say: Say, t: T) {
       await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
       canvases.push(canvas);
     }
-    return await ocr(canvases, say, t);
+    return plain(await ocr(canvases, say, t));
   } finally {
     task.destroy();
   }
 }
 
 /** A .docx file is a zip; its text is in word/document.xml. */
-async function readDocx(file: File, t: T) {
+async function readDocx(file: File, t: T): Promise<Line[]> {
   const { unzipSync, strFromU8 } = await import("fflate");
   try {
     const files = unzipSync(new Uint8Array(await file.arrayBuffer()), {
       filter: (f) => f.name === "word/document.xml" && f.originalSize < 20_000_000,
     });
     const xml = new DOMParser().parseFromString(strFromU8(files["word/document.xml"]), "application/xml");
-    return [...xml.getElementsByTagName("w:p")].map((p) =>
-      [...p.getElementsByTagName("*")].map((n) => (n.nodeName === "w:t" ? n.textContent : n.nodeName === "w:tab" || n.nodeName === "w:br" ? " " : "")).join("")).join("\n");
+    return [...xml.getElementsByTagName("w:p")].flatMap((p) => {
+      const text = [...p.getElementsByTagName("*")].map((n) => (n.nodeName === "w:t" ? n.textContent : n.nodeName === "w:tab" ? " " : n.nodeName === "w:br" ? "\n" : "")).join("");
+      const style = p.getElementsByTagName("w:pStyle")[0]?.getAttribute("w:val") ?? "";
+      const bullet = p.getElementsByTagName("w:numPr").length > 0;
+      return text.split("\n").map((x) => ({ text: x, bullet, size: /^(title|heading)/i.test(style) ? 16 : 11 }));
+    });
   } catch {
     throw new Error(t("This Word file could not be opened. Save it as PDF and try again.", "यह Word फ़ाइल नहीं खुली। PDF बनाकर दोबारा दें।"));
   }
@@ -119,11 +146,11 @@ export async function readResume(file: File, say: Say, t: T): Promise<string> {
   say(t("Reading your resume…", "रिज़्यूमे पढ़ा जा रहा है…"));
   // the first bytes tell the real type; a name can lie
   const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 1024).arrayBuffer()));
-  let text: string;
-  if (head.includes("%PDF-")) text = await readPdf(file, say, t);
-  else if (head.startsWith("PK") && /\.docx$/i.test(file.name)) text = await readDocx(file, t);
-  else if (/^(\xFF\xD8\xFF|\x89PNG|RIFF[\s\S]{4}WEBP)/.test(head)) text = await ocr([await preparePhoto(file, t)], say, t);
+  let lines: Line[];
+  if (head.includes("%PDF-")) lines = await readPdf(file, say, t);
+  else if (head.startsWith("PK") && /\.docx$/i.test(file.name)) lines = await readDocx(file, t);
+  else if (/^(\xFF\xD8\xFF|\x89PNG|RIFF[\s\S]{4}WEBP)/.test(head)) lines = plain(await ocr([await preparePhoto(file, t)], say, t));
   else if (/\.doc$/i.test(file.name)) throw new Error(t("Old .doc files cannot be read. Save it as DOCX or PDF.", "पुरानी .doc फ़ाइल नहीं पढ़ी जाती। DOCX या PDF में सेव करें।"));
   else throw new Error(t("This is not a PDF, DOCX, JPG, PNG or WebP file.", "यह PDF, DOCX, JPG, PNG या WebP फ़ाइल नहीं है।"));
-  return text.replaceAll("\0", "").slice(0, 60_000);
+  return toMarkdown(lines).replaceAll("\0", "").slice(0, 60_000);
 }

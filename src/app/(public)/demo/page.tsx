@@ -3,7 +3,6 @@ import Link from "next/link";
 import { GapView } from "@/components/gap-view";
 import { RoadmapView, type Step } from "@/components/roadmap-view";
 import { ROLE, ROLES } from "@/lib/data/roles";
-import { missingKeys } from "@/lib/env";
 import { analyse, orderGaps, plan, type Held } from "@/lib/match";
 import { getT } from "@/lib/prefs";
 
@@ -19,7 +18,7 @@ export default async function Demo({ searchParams }: { searchParams: Promise<{ r
   const asked = String((await searchParams).role ?? "");
   const role = Object.hasOwn(ROLE, asked) ? ROLE[asked] : ROLE["full-stack"];
   const gaps = orderGaps(analyse(SAMPLE, role.needs).items);
-  const steps: Step[] = plan(gaps, 2, "normal", 16).map((p) => ({ key: p.id, id: p.id, kind: "skill", done: false, plan: p }));
+  const steps: Step[] = plan(gaps, 2, "normal", 16).map((p) => ({ key: p.id, id: p.id, kind: "skill", done: false, plan: p, weight: role.needs.find((n) => n.id === p.id)?.weight }));
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <div><h1>{role.name}</h1>
@@ -29,10 +28,10 @@ export default async function Demo({ searchParams }: { searchParams: Promise<{ r
           <select className="field" name="role" defaultValue={role.id} key={role.id}>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <button className="btn-quiet">{t("Show this job", "यह जॉब दिखाएँ")}</button>
       </form>
-      <GapView key={role.id} name={role.name} held={SAMPLE} needs={role.needs} pace="normal" />
-      <h2 className="border-t-2 border-ink pt-4 text-4xl">{t("Roadmap", "रोडमैप")}</h2>
+      <GapView key={role.id} name={role.name} held={SAMPLE} needs={role.needs} pace="normal" certs={role.certs} />
+      <h2 className="text-2xl font-extrabold sm:text-3xl">{t("Roadmap", "रोडमैप")}</h2>
       <RoadmapView steps={steps} buildFirst={false} demo />
-      {missingKeys().length === 0 && <Link className="btn" href="/signup">{t("Create account and add my resume", "खाता बनाएँ और रिज़्यूमे दें")}</Link>}
+      <Link className="btn" href="/analyze">{t("Analyze my resume", "मेरा रिज़्यूमे जाँचें")}</Link>
     </div>
   );
 }

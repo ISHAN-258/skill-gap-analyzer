@@ -37,7 +37,7 @@ export default async function Job(props: Props) {
   return (
     <>
       <PageHead title={role.name} text={role.about} />
-      <div className="space-y-9">
+      <div className="space-y-5">
         <section className="part">
           <h2>{t("Skills needed", "ज़रूरी स्किल")}{held.length > 0 && `: ${Math.round(result.match)}% ${t("match", "मिलान")}`}</h2>
           <SkillTable items={result.items} />

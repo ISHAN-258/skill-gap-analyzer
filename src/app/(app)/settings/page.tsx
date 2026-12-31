@@ -15,7 +15,7 @@ export default async function Settings() {
       <PageHead title={t("Settings", "सेटिंग")} text={t("Language and theme are in the top bar.", "भाषा और थीम ऊपर की पट्टी में हैं।")} />
       <div className="grid items-start gap-5 md:grid-cols-2">
         <section className="part"><h2>{t("Change password", "पासवर्ड बदलें")}</h2><ActionForm action={changePassword} submit={t("Change password", "पासवर्ड बदलें")}><Password name="current" label={t("Current password", "मौजूदा पासवर्ड")} /><Password name="password" label={t("New password", "नया पासवर्ड")} help={t("8 or more characters", "8 या ज़्यादा अक्षर")} isNew /></ActionForm></section>
-        <div className="space-y-9">
+        <div className="space-y-5">
           <section className="part"><h2>{t("Devices", "डिवाइस")}</h2><p className="mb-3 text-soft">{t("Used a college computer? End every login.", "कॉलेज के कंप्यूटर पर चलाया था? हर जगह से लॉग आउट करें।")}</p><ActionButton action={logoutEverywhere}>{t("Log out everywhere", "हर जगह से लॉग आउट")}</ActionButton></section>
           <section className="part"><h2>{t("Your data", "आपका डेटा")}</h2><p className="mb-3 text-soft">{t("Everything we saved about you, as one file.", "आपके बारे में सेव सब कुछ, एक फ़ाइल में।")}</p><a className="btn-quiet" href="/api/export" download>{t("Download my data", "मेरा डेटा डाउनलोड करें")}</a></section>
         </div>
